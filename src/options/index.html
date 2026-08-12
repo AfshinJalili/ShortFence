@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShortFence Settings</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 id="product-name">ShortFence</h1>
+        <p>Local settings, history, and exports. Nothing leaves your browser.</p>
+      </header>
+
+      <p id="error" class="error hidden"></p>
+
+      <section>
+        <h2>Today</h2>
+        <p id="today-summary">–</p>
+        <p id="reset-label" class="muted">–</p>
+      </section>
+
+      <section>
+        <h2>Settings</h2>
+        <form id="settings-form">
+          <label>
+            Daily Shorts limit
+            <input id="daily-limit" type="number" min="0" max="100" required />
+          </label>
+          <label>
+            Minimum active watch seconds
+            <input id="min-seconds" type="number" min="1" max="120" required />
+          </label>
+          <label>
+            Minimum watched percentage
+            <input id="min-percent" type="number" min="1" max="100" required />
+          </label>
+          <label>
+            History retention (days)
+            <input id="retention" type="number" min="1" max="3650" required />
+          </label>
+          <label class="checkbox">
+            <input id="nav-toggle" type="checkbox" />
+            Disable Shorts feed navigation
+          </label>
+          <label class="checkbox">
+            <input id="debug-toggle" type="checkbox" />
+            Debug logging
+          </label>
+          <div class="actions">
+            <button type="submit">Save settings</button>
+            <button type="button" id="reset-settings" class="secondary">Reset settings</button>
+          </div>
+        </form>
+      </section>
+
+      <section>
+        <h2>Last 7 days</h2>
+        <div id="week-chart" class="week-chart" aria-label="Daily totals"></div>
+      </section>
+
+      <section>
+        <h2>Totals</h2>
+        <ul class="stats">
+          <li><span>Shorts in history</span><strong id="total-shorts">0</strong></li>
+          <li><span>Watch time</span><strong id="total-time">0s</strong></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Top channels</h2>
+        <ol id="top-channels"></ol>
+        <p id="channels-empty" class="muted hidden">No channel data yet.</p>
+      </section>
+
+      <section>
+        <h2>Recent Shorts</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Title</th>
+                <th>Channel</th>
+                <th>Duration</th>
+                <th>Watched</th>
+                <th>Done</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>Data</h2>
+        <div class="actions">
+          <button type="button" id="export-json">Export JSON</button>
+          <button type="button" id="export-csv">Export CSV</button>
+          <button type="button" id="clear-history" class="danger">Clear history</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Privacy</h2>
+        <p class="muted">
+          ShortFence stores watch metadata only in <code>browser.storage.local</code>.
+          There is no account, analytics, backend, or network sync.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

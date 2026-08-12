@@ -1,0 +1,28 @@
+{
+  "name": "shortfence",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Firefox/Zen and Chrome WebExtension that limits and tracks YouTube Shorts locally",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/build.mjs --watch",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit",
+    "lint:webext": "web-ext lint --source-dir dist",
+    "package": "npm run build && web-ext build --source-dir dist --artifacts-dir web-ext-artifacts --overwrite-dest && node scripts/package-chrome.mjs",
+    "web-ext:run": "npm run build && web-ext run --source-dir dist --firefox=${ZEN_FIREFOX_BIN:-firefox} --no-input",
+    "chrome:run": "npm run build && web-ext run --source-dir dist-chrome --target chromium --chromium-binary=${CHROME_BIN:-google-chrome} --no-input",
+    "chrome:smoke": "npm run build && node scripts/chrome-smoke.mjs"
+  },
+  "devDependencies": {
+    "@types/firefox-webext-browser": "^120.0.4",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4",
+    "web-ext": "^8.6.0"
+  }
+}

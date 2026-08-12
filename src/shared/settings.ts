@@ -1,0 +1,58 @@
+import { DEFAULT_HISTORY_RETENTION_DAYS } from "./brand";
+import type { Settings } from "./types";
+
+export const DEFAULT_SETTINGS: Settings = {
+  dailyLimit: 5,
+  minWatchSeconds: 5,
+  minWatchPercentage: 30,
+  disableFeedNavigation: false,
+  historyRetentionDays: DEFAULT_HISTORY_RETENTION_DAYS,
+  debugLogging: false,
+};
+
+export function normalizeSettings(input: unknown): Settings {
+  const src =
+    input && typeof input === "object" ? (input as Record<string, unknown>) : {};
+
+  const dailyLimit = clampInt(src.dailyLimit, 0, 100, DEFAULT_SETTINGS.dailyLimit);
+  const minWatchSeconds = clampInt(
+    src.minWatchSeconds,
+    1,
+    120,
+    DEFAULT_SETTINGS.minWatchSeconds,
+  );
+  const minWatchPercentage = clampInt(
+    src.minWatchPercentage,
+    1,
+    100,
+    DEFAULT_SETTINGS.minWatchPercentage,
+  );
+  const historyRetentionDays = clampInt(
+    src.historyRetentionDays,
+    1,
+    3650,
+    DEFAULT_SETTINGS.historyRetentionDays,
+  );
+
+  return {
+    dailyLimit,
+    minWatchSeconds,
+    minWatchPercentage,
+    disableFeedNavigation: Boolean(
+      src.disableFeedNavigation ?? DEFAULT_SETTINGS.disableFeedNavigation,
+    ),
+    historyRetentionDays,
+    debugLogging: Boolean(src.debugLogging ?? DEFAULT_SETTINGS.debugLogging),
+  };
+}
+
+function clampInt(
+  value: unknown,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}

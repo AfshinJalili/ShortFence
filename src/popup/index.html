@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShortFence</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 id="product-name">ShortFence</h1>
+        <p id="subtitle">Local Shorts limit</p>
+      </header>
+      <section id="status" aria-live="polite">
+        <div class="count-row">
+          <span id="count-label">– / –</span>
+          <span id="remaining-label">– left</span>
+        </div>
+        <div class="bar" aria-hidden="true"><div id="bar-fill"></div></div>
+        <p id="reset-label">Reset: –</p>
+      </section>
+      <section class="toggle-row">
+        <label for="nav-toggle">Disable Shorts feed navigation</label>
+        <input id="nav-toggle" type="checkbox" />
+      </section>
+      <section class="links">
+        <button type="button" id="open-options">Settings & history</button>
+      </section>
+      <section>
+        <h2>Recent today</h2>
+        <ul id="recent-list"></ul>
+        <p id="empty" class="muted hidden">No Shorts counted yet today.</p>
+        <p id="error" class="error hidden"></p>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
