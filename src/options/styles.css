@@ -37,6 +37,8 @@
 }
 
 body {
+  /* Chrome gives extension pages body { font-size: 75%; font-family: system-ui }. */
+  font: inherit;
   margin: 0;
   min-block-size: 100dvh;
   background: var(--bg);
