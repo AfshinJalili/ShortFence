@@ -1,3 +1,5 @@
+import { iconMaskUrl } from "@shared/icons";
+
 // Shared YouTube-native styling for everything ShortFence draws inside youtube.com.
 // Colors come from YouTube's own CSS variables so its light/dark themes just
 // work; the fallbacks match YouTube's dark theme. Overlays use the platform's
@@ -177,7 +179,6 @@ const STYLES = `
 .sf-rail-btn:focus-visible,
 #shortfence-pill:focus-visible,
 .sf-menu :is(button, a):focus-visible,
-.sf-toast button:focus-visible,
 #shortfence-overlay-root button:focus-visible {
   outline: 2px solid var(--sf-blue);
   outline-offset: 2px;
@@ -272,66 +273,14 @@ const STYLES = `
     content: "";
     flex: none;
     inline-size: 20px;
-    text-align: center;
-    font-size: 16px;
-    color: var(--sf-blue);
+    block-size: 20px;
   }
-  & [role="menuitemcheckbox"][aria-checked="true"]::after { content: "✓"; }
+  & [role="menuitemcheckbox"][aria-checked="true"]::after {
+    background: var(--sf-blue);
+    mask: ${iconMaskUrl("check")} center / 20px no-repeat;
+  }
 }
 
-/* ---- toast (popover="manual", bottom-left like "Saved to Watch later") ---- */
-#shortfence-toasts { display: contents; }
-.sf-toast[popover] {
-  position: fixed;
-  inset: auto auto 24px 24px;
-  margin: 0;
-  border: 0;
-  display: none;
-  align-items: center;
-  gap: 12px;
-  min-block-size: 48px;
-  max-inline-size: min(420px, calc(100vw - 48px));
-  padding: 8px 8px 8px 16px;
-  border-radius: 8px;
-  background: var(--sf-text);
-  color: var(--sf-base);
-  font: 400 14px/20px "Roboto", Arial, sans-serif;
-  box-shadow: 0 4px 18px rgb(0 0 0 / .35);
-  opacity: 0;
-  transition: opacity, translate, display, overlay;
-  transition-duration: .2s;
-  transition-behavior: allow-discrete;
-
-  &:popover-open:where(:not([data-closing])) {
-    display: flex;
-    opacity: 1;
-    @starting-style { opacity: 0; }
-    @media (prefers-reduced-motion: no-preference) {
-      translate: 0 0;
-      @starting-style { translate: 0 16px; }
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) { translate: 0 16px; }
-  &[data-closing] { display: flex; }
-  &[data-tone="last"] { background: var(--sf-amber); color: #0f0f0f; }
-  & .sf-ring { --sf-ring-size: 22px; --sf-ring-thickness: 3.5px; }
-  & .sf-ring > progress { --sf-fill: currentColor; }
-  & .sf-toast-text { flex: 1; }
-  & button {
-    appearance: none;
-    border: 0;
-    flex: none;
-    inline-size: 32px;
-    block-size: 32px;
-    border-radius: 50%;
-    background: none;
-    color: inherit;
-    font-size: 18px;
-    line-height: 1;
-    cursor: pointer;
-  }
-  & button:hover { background: rgb(0 0 0 / .1); }
-}
 .sf-visually-hidden {
   position: absolute;
   inline-size: 1px;
@@ -340,6 +289,38 @@ const STYLES = `
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ---- count-up animation: chip pulses, ring sends out a ring, number pops ---- */
+.sf-roll { display: inline-grid; }
+.sf-roll > * { grid-area: 1 / 1; }
+.sf-roll > .sf-out { animation: sf-num-out .2s linear both; }
+.sf-roll > .sf-in { animation: sf-num-in .2s linear both; }
+@keyframes sf-num-out { to { opacity: 0; } }
+@keyframes sf-num-in { from { opacity: 0; } }
+.sf-ring::after {
+  content: "";
+  grid-area: 1 / 1;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+.sf-ring:has(> progress[data-tone="last"])::after { border-color: var(--sf-amber); }
+.sf-ring:has(> progress[data-tone="out"])::after,
+#shortfence-pill .sf-ring:has(> progress[data-tone="ok"])::after { border-color: var(--sf-red); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sf-num-out { to { opacity: 0; scale: .6; } }
+  @keyframes sf-num-in { from { opacity: 0; scale: 1.6; } }
+  .sf-roll > .sf-out { animation: sf-num-out .2s ease-in both; }
+  .sf-roll > .sf-in { animation: sf-num-in .45s cubic-bezier(.16, 1, .3, 1) .12s both; }
+  .sf-tick { animation: sf-pulse .5s cubic-bezier(.16, 1, .3, 1); }
+  .sf-ring.sf-tick { animation: none; }
+  .sf-ring.sf-tick::after { animation: sf-ring-out .6s cubic-bezier(.16, 1, .3, 1); }
+}
+@keyframes sf-pulse { 40% { scale: 1.08; background-color: var(--sf-hover); } }
+@keyframes sf-ring-out { from { opacity: .8; scale: 1; } to { opacity: 0; scale: 1.45; } }
 
 /* ---- limit reached: a native modal <dialog> ---- */
 #shortfence-overlay-root {
@@ -413,7 +394,7 @@ export function updateRing(
   ring: HTMLElement,
   count: number,
   limit: number,
-  opts: { showNumber?: boolean } = {},
+  opts: { showNumber?: boolean; animate?: boolean } = {},
 ): void {
   const progress = ring.querySelector("progress");
   if (progress) {
@@ -431,23 +412,73 @@ export function updateRing(
     num.hidden = opts.showNumber === false;
     const big = num.querySelector("b");
     const small = num.querySelector("small");
-    if (big) big.textContent = String(count);
+    if (big) {
+      if (opts.animate) swapText(big, String(count));
+      else setText(big, String(count));
+    }
     if (small) small.textContent = `/${limit}`;
   }
+  if (opts.animate) retrigger(ring, "sf-tick", "sf-ring-out");
 }
 
-const SVG_NS = "http://www.w3.org/2000/svg";
-
-export function svgIcon(path: string): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("class", "sf-ico");
-  svg.setAttribute("aria-hidden", "true");
-  const p = document.createElementNS(SVG_NS, "path");
-  p.setAttribute("d", path);
-  svg.append(p);
-  return svg;
+/** Restarts a one-shot CSS animation class. */
+export function retrigger(el: Element, cls: string, animationName: string): void {
+  el.classList.remove(cls);
+  void (el as HTMLElement).offsetWidth;
+  el.classList.add(cls);
+  // Reduced motion runs no animation for this class, so no end event will come.
+  const pseudo = cls === "sf-tick" && el.classList.contains("sf-ring") ? "::after" : null;
+  if (getComputedStyle(el, pseudo).animationName === "none") {
+    el.classList.remove(cls);
+    return;
+  }
+  // Children's animations (the number swap) bubble up too; only our own ends it.
+  const done = (event: Event): void => {
+    const e = event as AnimationEvent;
+    if (e.target !== el || e.animationName !== animationName) return;
+    el.removeEventListener("animationend", done);
+    el.classList.remove(cls);
+  };
+  el.addEventListener("animationend", done);
 }
+
+/** Sets text without interrupting a swap that is already animating to it. */
+export function setText(el: HTMLElement, text: string): void {
+  if (el.querySelector(".sf-roll > .sf-in")?.textContent === text) return;
+  if (el.textContent !== text) el.textContent = text;
+}
+
+/** Cross-swaps an element's text: the old value leaves while the new one arrives. */
+export function swapText(el: HTMLElement, text: string): void {
+  if (el.textContent === text && !el.querySelector(".sf-roll")) return;
+  const roll = document.createElement("span");
+  roll.className = "sf-roll";
+  const before = el.querySelector(".sf-in")?.textContent ?? el.textContent ?? "";
+  const out = document.createElement("span");
+  out.className = "sf-out";
+  out.setAttribute("aria-hidden", "true");
+  out.textContent = before;
+  const incoming = document.createElement("span");
+  incoming.className = "sf-in";
+  incoming.textContent = text;
+  roll.append(out, incoming);
+  el.replaceChildren(roll);
+  const settle = (): void => {
+    if (el.contains(roll)) el.textContent = text;
+  };
+  // Settle when the arriving number's animation finishes (or is cancelled);
+  // with no animation running at all, settle right away.
+  requestAnimationFrame(() => {
+    const animations = incoming.getAnimations();
+    if (animations.length === 0) {
+      settle();
+      return;
+    }
+    void Promise.allSettled(animations.map((a) => a.finished)).then(settle);
+  });
+}
+
+
 
 export function formatDuration(totalSeconds: number): string {
   const s = Math.max(0, Math.round(totalSeconds));

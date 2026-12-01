@@ -1,6 +1,6 @@
 {
   "name": "shortfence",
-  "version": "1.3.0",
+  "version": "1.4.1",
   "private": true,
   "description": "Firefox/Zen and Chrome WebExtension that limits and tracks YouTube Shorts locally",
   "type": "module",
@@ -15,9 +15,11 @@
     "package": "npm run build && web-ext build --source-dir dist --artifacts-dir web-ext-artifacts --overwrite-dest && node scripts/package-chrome.mjs",
     "web-ext:run": "npm run build && web-ext run --source-dir dist --firefox=${ZEN_FIREFOX_BIN:-firefox} --no-input",
     "chrome:run": "npm run build && web-ext run --source-dir dist-chrome --target chromium --chromium-binary=${CHROME_BIN:-google-chrome} --no-input",
-    "chrome:smoke": "npm run build && node scripts/chrome-smoke.mjs"
+    "chrome:smoke": "npm run build && node scripts/chrome-smoke.mjs",
+    "icons": "node scripts/gen-icons.mjs"
   },
   "devDependencies": {
+    "@material-symbols/svg-400": "^0.49.0",
     "@types/firefox-webext-browser": "^120.0.4",
     "jsdom": "^26.1.0",
     "typescript": "^5.8.3",
@@ -26,6 +28,7 @@
     "web-ext": "^8.6.0"
   },
   "dependencies": {
+    "@microsoft/focusgroup-polyfill": "^1.6.0",
     "input-switch-polyfill": "^1.12.0"
   }
 }

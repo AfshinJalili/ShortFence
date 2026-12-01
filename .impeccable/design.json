@@ -1,0 +1,715 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T14:44:35+00:00",
+  "title": "Design System: ShortFence",
+  "extensions": {
+    "colorMeta": {
+      "quota-red": {
+        "role": "primary",
+        "displayName": "Quota Red",
+        "canonical": "#ff0033",
+        "tonalRamp": [
+          "oklch(25% 0.09 22)",
+          "oklch(35% 0.14 22)",
+          "oklch(46% 0.19 22)",
+          "oklch(56% 0.23 22)",
+          "oklch(63% 0.25 22)",
+          "oklch(73% 0.17 22)",
+          "oklch(84% 0.09 22)",
+          "oklch(95% 0.03 22)"
+        ]
+      },
+      "last-amber": {
+        "role": "secondary",
+        "displayName": "Last-One Amber",
+        "canonical": "#ffb020",
+        "tonalRamp": [
+          "oklch(25% 0.05 75)",
+          "oklch(37% 0.08 75)",
+          "oklch(50% 0.11 75)",
+          "oklch(62% 0.14 75)",
+          "oklch(73% 0.16 75)",
+          "oklch(82% 0.16 75)",
+          "oklch(89% 0.10 75)",
+          "oklch(96% 0.04 75)"
+        ]
+      },
+      "focus-blue": {
+        "role": "tertiary",
+        "displayName": "Focus Blue (light)",
+        "canonical": "light-dark(#065fd4, #3ea6ff)",
+        "tonalRamp": [
+          "oklch(22% 0.07 255)",
+          "oklch(33% 0.12 255)",
+          "oklch(45% 0.17 255)",
+          "oklch(52% 0.19 255)",
+          "oklch(64% 0.15 245)",
+          "oklch(73% 0.13 245)",
+          "oklch(85% 0.07 245)",
+          "oklch(95% 0.02 245)"
+        ]
+      },
+      "focus-blue-dark": {
+        "role": "tertiary",
+        "displayName": "Focus Blue (dark)",
+        "canonical": "light-dark(#065fd4, #3ea6ff)",
+        "tonalRamp": [
+          "oklch(22% 0.07 255)",
+          "oklch(33% 0.12 255)",
+          "oklch(45% 0.17 255)",
+          "oklch(52% 0.19 255)",
+          "oklch(64% 0.15 245)",
+          "oklch(73% 0.13 245)",
+          "oklch(85% 0.07 245)",
+          "oklch(95% 0.02 245)"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger (light)",
+        "canonical": "light-dark(#cc0000, #ff4e45)",
+        "tonalRamp": [
+          "oklch(24% 0.08 27)",
+          "oklch(34% 0.12 27)",
+          "oklch(44% 0.16 27)",
+          "oklch(52% 0.2 27)",
+          "oklch(65% 0.2 27)",
+          "oklch(76% 0.13 27)",
+          "oklch(87% 0.06 27)",
+          "oklch(96% 0.02 15)"
+        ]
+      },
+      "danger-dark": {
+        "role": "neutral",
+        "displayName": "Danger (dark)",
+        "canonical": "light-dark(#cc0000, #ff4e45)",
+        "tonalRamp": [
+          "oklch(24% 0.08 27)",
+          "oklch(34% 0.12 27)",
+          "oklch(44% 0.16 27)",
+          "oklch(52% 0.2 27)",
+          "oklch(65% 0.2 27)",
+          "oklch(76% 0.13 27)",
+          "oklch(87% 0.06 27)",
+          "oklch(96% 0.02 15)"
+        ]
+      },
+      "danger-tint": {
+        "role": "neutral",
+        "displayName": "Danger Tint (light)",
+        "canonical": "light-dark(#fde7e9, #3a1418)",
+        "tonalRamp": [
+          "oklch(24% 0.08 27)",
+          "oklch(34% 0.12 27)",
+          "oklch(44% 0.16 27)",
+          "oklch(52% 0.2 27)",
+          "oklch(65% 0.2 27)",
+          "oklch(76% 0.13 27)",
+          "oklch(87% 0.06 27)",
+          "oklch(96% 0.02 15)"
+        ]
+      },
+      "danger-tint-dark": {
+        "role": "neutral",
+        "displayName": "Danger Tint (dark)",
+        "canonical": "light-dark(#fde7e9, #3a1418)",
+        "tonalRamp": [
+          "oklch(24% 0.08 27)",
+          "oklch(34% 0.12 27)",
+          "oklch(44% 0.16 27)",
+          "oklch(52% 0.2 27)",
+          "oklch(65% 0.2 27)",
+          "oklch(76% 0.13 27)",
+          "oklch(87% 0.06 27)",
+          "oklch(96% 0.02 15)"
+        ]
+      },
+      "saved-green": {
+        "role": "neutral",
+        "displayName": "Saved Green (light)",
+        "canonical": "light-dark(#2ba640, #4cc764)",
+        "tonalRamp": [
+          "oklch(24% 0.06 145)",
+          "oklch(35% 0.09 145)",
+          "oklch(46% 0.12 145)",
+          "oklch(56% 0.15 145)",
+          "oklch(65% 0.16 145)",
+          "oklch(75% 0.13 145)",
+          "oklch(86% 0.07 145)",
+          "oklch(96% 0.02 145)"
+        ]
+      },
+      "saved-green-dark": {
+        "role": "neutral",
+        "displayName": "Saved Green (dark)",
+        "canonical": "light-dark(#2ba640, #4cc764)",
+        "tonalRamp": [
+          "oklch(24% 0.06 145)",
+          "oklch(35% 0.09 145)",
+          "oklch(46% 0.12 145)",
+          "oklch(56% 0.15 145)",
+          "oklch(65% 0.16 145)",
+          "oklch(75% 0.13 145)",
+          "oklch(86% 0.07 145)",
+          "oklch(96% 0.02 145)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas (light)",
+        "canonical": "light-dark(#ffffff, #0f0f0f)",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "canvas-dark": {
+        "role": "neutral",
+        "displayName": "Canvas (dark)",
+        "canonical": "light-dark(#ffffff, #0f0f0f)",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink (light)",
+        "canonical": "light-dark(#0f0f0f, #f1f1f1)",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark)",
+        "canonical": "light-dark(#0f0f0f, #f1f1f1)",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Grey (light)",
+        "canonical": "light-dark(#606060, #aaaaaa)",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Muted Grey (dark)",
+        "canonical": "light-dark(#606060, #aaaaaa)",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Panel (light)",
+        "canonical": "light-dark(#f2f2f2, #212121)",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "raised-dark": {
+        "role": "neutral",
+        "displayName": "Raised Panel (dark)",
+        "canonical": "light-dark(#f2f2f2, #212121)",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "menu-surface-dark": {
+        "role": "neutral",
+        "displayName": "Menu Surface",
+        "canonical": "var(--yt-spec-menu-background, #282828)",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "tonal": {
+        "role": "neutral",
+        "displayName": "Tonal Layer (light)",
+        "canonical": "light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1))",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "tonal-dark": {
+        "role": "neutral",
+        "displayName": "Tonal Layer (dark)",
+        "canonical": "var(--yt-spec-badge-chip-background, rgb(255 255 255 / .1))",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "tonal-hover": {
+        "role": "neutral",
+        "displayName": "Tonal Hover (light)",
+        "canonical": "light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.2))",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "tonal-hover-dark": {
+        "role": "neutral",
+        "displayName": "Tonal Hover (dark)",
+        "canonical": "light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.2))",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line (light)",
+        "canonical": "light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12))",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Line (dark)",
+        "canonical": "light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12))",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "track": {
+        "role": "neutral",
+        "displayName": "Track (light)",
+        "canonical": "light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.16))",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "track-dark": {
+        "role": "neutral",
+        "displayName": "Track (dark)",
+        "canonical": "light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.16))",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "chart-bar": {
+        "role": "neutral",
+        "displayName": "Chart Bar (light)",
+        "canonical": "light-dark(#cfcfcf, #3f3f3f)",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "chart-bar-dark": {
+        "role": "neutral",
+        "displayName": "Chart Bar (dark)",
+        "canonical": "light-dark(#cfcfcf, #3f3f3f)",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "switch-off": {
+        "role": "neutral",
+        "displayName": "Switch Off (light)",
+        "canonical": "light-dark(#909090, #717171)",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      },
+      "switch-off-dark": {
+        "role": "neutral",
+        "displayName": "Switch Off (dark)",
+        "canonical": "light-dark(#909090, #717171)",
+        "tonalRamp": [
+          "#0f0f0f",
+          "#212121",
+          "#3f3f3f",
+          "#606060",
+          "#909090",
+          "#aaaaaa",
+          "#cfcfcf",
+          "#f2f2f2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Editable limit number inside the settings ring."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Limit screen heading."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "ShortFence wordmark in the settings masthead."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dialog headings; popup remaining-count line."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Tabs, section titles, today's status, menu title."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base text on every surface."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "Setting labels and pill buttons."
+      },
+      "body-sm": {
+        "displayName": "Body Sm",
+        "purpose": "Setting descriptions, save status, empty states."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Meta lines, chart labels, rail label, table headers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "menu-float",
+        "value": "0 4px 32px rgb(0 0 0 / .4)",
+        "purpose": "In-YouTube dropdown menu popover."
+      },
+      {
+        "name": "dialog-float",
+        "value": "0 8px 40px rgb(0 0 0 / .35)",
+        "purpose": "Settings confirm dialog, over a rgb(0 0 0 / 0.6) backdrop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Exponential ease-out for entrances, segment draw, bar grow, dialog and the count-up."
+      },
+      {
+        "name": "duration-routine",
+        "value": "150ms-250ms",
+        "purpose": "Hover colour, tab colour, ring stroke colour, save status fade, dialog open/close (200ms)."
+      },
+      {
+        "name": "popover-open-close",
+        "value": "100ms open / 150ms close, 4px rise + fade",
+        "purpose": "In-YouTube menu popover."
+      },
+      {
+        "name": "segment-draw",
+        "value": "280ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "A newly added settings ring segment draws itself in."
+      },
+      {
+        "name": "bar-grow",
+        "value": "350ms cubic-bezier(0.16, 1, 0.3, 1), 30ms stagger",
+        "purpose": "7-day chart bars grow from the bottom."
+      },
+      {
+        "name": "ring-fill",
+        "value": "400ms ease-in-out on --value",
+        "purpose": "Progress ring fill changes (0s under reduced motion)."
+      },
+      {
+        "name": "count-up-pulse",
+        "value": "500ms cubic-bezier(0.16, 1, 0.3, 1), scale 1.08 + hover tint at 40%",
+        "purpose": "Chip pulse when a Short is counted."
+      },
+      {
+        "name": "count-up-ring",
+        "value": "600ms cubic-bezier(0.16, 1, 0.3, 1), 2px ring scale 1 to 1.45, opacity .8 to 0",
+        "purpose": "Expanding ring from the quota ring when a Short is counted."
+      },
+      {
+        "name": "count-up-number",
+        "value": "out 200ms ease-in to scale .6; in 450ms cubic-bezier(0.16, 1, 0.3, 1) from scale 1.6 after 120ms",
+        "purpose": "Number swap on count-up."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "200ms linear opacity crossfade",
+        "purpose": "The only motion kept under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "760px"
+      },
+      {
+        "name": "popup",
+        "value": "320px fixed width"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Tonal Pill Button",
+      "kind": "button",
+      "refersTo": "button-pill-tonal",
+      "description": "Default action: export, reset, cancel.",
+      "html": "<button class=\"ds-pill\">Reset to defaults</button>",
+      "css": ":host{--red:#ff0033;--amber:#ffb020;--blue:light-dark(#065fd4,#3ea6ff);--fg:light-dark(#0f0f0f,#f1f1f1);--bg:light-dark(#fff,#0f0f0f);--muted:light-dark(#606060,#aaa);--tonal:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.1));--tonal-hover:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.2));--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.12));--track:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.16));--danger:light-dark(#c00,#ff4e45);color-scheme:light dark;font-family:Roboto,'YouTube Sans',Arial,sans-serif;font-size:14px;color:var(--fg)} .ds-pill{appearance:none;border:0;block-size:36px;padding-inline:16px;border-radius:18px;font:500 14px/36px Roboto,Arial,sans-serif;background:var(--tonal);color:var(--fg);cursor:pointer;transition:background-color .15s}.ds-pill:hover{background:var(--tonal-hover)}.ds-pill:focus-visible{outline:2px solid var(--blue);outline-offset:2px}"
+    },
+    {
+      "name": "Danger Pill Button",
+      "kind": "button",
+      "refersTo": "button-pill-danger",
+      "description": "Outlined destructive action that opens a confirm dialog.",
+      "html": "<button class=\"ds-pill-danger\">Clear history</button>",
+      "css": ":host{--red:#ff0033;--amber:#ffb020;--blue:light-dark(#065fd4,#3ea6ff);--fg:light-dark(#0f0f0f,#f1f1f1);--bg:light-dark(#fff,#0f0f0f);--muted:light-dark(#606060,#aaa);--tonal:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.1));--tonal-hover:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.2));--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.12));--track:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.16));--danger:light-dark(#c00,#ff4e45);color-scheme:light dark;font-family:Roboto,'YouTube Sans',Arial,sans-serif;font-size:14px;color:var(--fg)} .ds-pill-danger{appearance:none;block-size:36px;padding-inline:16px;border-radius:18px;font:500 14px/34px Roboto,Arial,sans-serif;background:none;color:var(--danger);border:1px solid var(--line);cursor:pointer;transition:background-color .15s}.ds-pill-danger:hover{background:light-dark(#fde7e9,#3a1418);border-color:var(--danger)}.ds-pill-danger:focus-visible{outline:2px solid var(--blue);outline-offset:2px}"
+    },
+    {
+      "name": "Round Button",
+      "kind": "button",
+      "refersTo": "button-round",
+      "description": "48px circular stepper / rail button.",
+      "html": "<button class=\"ds-round\" aria-label=\"Raise daily limit by one\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\"><path d=\"M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z\"/></svg></button>",
+      "css": ":host{--red:#ff0033;--amber:#ffb020;--blue:light-dark(#065fd4,#3ea6ff);--fg:light-dark(#0f0f0f,#f1f1f1);--bg:light-dark(#fff,#0f0f0f);--muted:light-dark(#606060,#aaa);--tonal:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.1));--tonal-hover:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.2));--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.12));--track:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.16));--danger:light-dark(#c00,#ff4e45);color-scheme:light dark;font-family:Roboto,'YouTube Sans',Arial,sans-serif;font-size:14px;color:var(--fg)} .ds-round{appearance:none;border:0;inline-size:48px;block-size:48px;border-radius:50%;display:grid;place-items:center;background:var(--tonal);color:var(--fg);cursor:pointer;transition:background-color .15s}.ds-round svg{fill:currentColor}.ds-round:hover{background:var(--tonal-hover)}.ds-round:active{scale:.94}.ds-round:focus-visible{outline:2px solid var(--blue);outline-offset:2px}"
+    },
+    {
+      "name": "Unit Field",
+      "kind": "input",
+      "refersTo": "input-unit",
+      "description": "Small numeric field with a muted unit.",
+      "html": "<label class=\"ds-unit\"><input type=\"number\" value=\"30\" min=\"1\" max=\"120\" aria-label=\"Seconds watched\"><span>sec</span></label>",
+      "css": ":host{--red:#ff0033;--amber:#ffb020;--blue:light-dark(#065fd4,#3ea6ff);--fg:light-dark(#0f0f0f,#f1f1f1);--bg:light-dark(#fff,#0f0f0f);--muted:light-dark(#606060,#aaa);--tonal:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.1));--tonal-hover:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.2));--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.12));--track:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.16));--danger:light-dark(#c00,#ff4e45);color-scheme:light dark;font-family:Roboto,'YouTube Sans',Arial,sans-serif;font-size:14px;color:var(--fg)} .ds-unit{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}.ds-unit input{inline-size:64px;block-size:36px;padding-inline:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-variant-numeric:tabular-nums;text-align:end;appearance:textfield}.ds-unit input:hover{border-color:var(--muted)}.ds-unit input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}"
+    },
+    {
+      "name": "Underline Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "YouTube-style tab bar for the settings page.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Limit &amp; rules</button><button role=\"tab\" aria-selected=\"false\">Activity</button><button role=\"tab\" aria-selected=\"false\">Data &amp; privacy</button></div>",
+      "css": ":host{--red:#ff0033;--amber:#ffb020;--blue:light-dark(#065fd4,#3ea6ff);--fg:light-dark(#0f0f0f,#f1f1f1);--bg:light-dark(#fff,#0f0f0f);--muted:light-dark(#606060,#aaa);--tonal:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.1));--tonal-hover:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.2));--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.12));--track:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.16));--danger:light-dark(#c00,#ff4e45);color-scheme:light dark;font-family:Roboto,'YouTube Sans',Arial,sans-serif;font-size:14px;color:var(--fg)} .ds-tabs{display:flex;gap:24px;border-block-end:1px solid var(--line);padding-inline:8px}.ds-tabs button{position:relative;appearance:none;border:0;background:none;padding:12px 8px 14px;margin-inline:-8px;color:var(--muted);font:500 16px/22px Roboto,Arial,sans-serif;cursor:pointer;transition:color .15s}.ds-tabs button:hover,.ds-tabs button[aria-selected=true]{color:var(--fg)}.ds-tabs button[aria-selected=true]::after{content:'';position:absolute;inset:auto 8px 0;border-block-end:2px solid var(--fg)}.ds-tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:4px}"
+    },
+    {
+      "name": "Settings Row",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Label and description with a native switch on the right.",
+      "html": "<div class=\"ds-row\"><div class=\"ds-row-text\"><label for=\"ds-sw\">Block scrolling between Shorts</label><p>Stay on the Short you opened. Swiping or scrolling to the next one is stopped.</p></div><input id=\"ds-sw\" type=\"checkbox\" switch checked></div>",
+      "css": ":host{--red:#ff0033;--amber:#ffb020;--blue:light-dark(#065fd4,#3ea6ff);--fg:light-dark(#0f0f0f,#f1f1f1);--bg:light-dark(#fff,#0f0f0f);--muted:light-dark(#606060,#aaa);--tonal:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.1));--tonal-hover:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.2));--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.12));--track:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.16));--danger:light-dark(#c00,#ff4e45);color-scheme:light dark;font-family:Roboto,'YouTube Sans',Arial,sans-serif;font-size:14px;color:var(--fg)} .ds-row{display:flex;align-items:center;gap:24px;padding-block:16px;border-block-start:1px solid var(--line)}.ds-row-text{flex:1;min-inline-size:0}.ds-row label{display:block;font-weight:500;line-height:20px}.ds-row p{margin:2px 0 0;max-inline-size:60ch;color:var(--muted);font-size:13px;line-height:18px}.ds-row input{flex:none;margin:0;font-size:20px;accent-color:var(--blue);cursor:pointer}.ds-row input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}"
+    },
+    {
+      "name": "Quota Ring",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Signature: native <progress> painted as a ring; amber on the last one, red when out.",
+      "html": "<span class=\"ds-ring\"><progress max=\"5\" value=\"4\" data-tone=\"last\" style=\"--v:80\" aria-valuetext=\"4 of 5 Shorts watched today\"></progress><span class=\"ds-num\" aria-hidden=\"true\"><b>4</b><small>/5</small></span></span>",
+      "css": ":host{--red:#ff0033;--amber:#ffb020;--blue:light-dark(#065fd4,#3ea6ff);--fg:light-dark(#0f0f0f,#f1f1f1);--bg:light-dark(#fff,#0f0f0f);--muted:light-dark(#606060,#aaa);--tonal:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.1));--tonal-hover:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.2));--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.12));--track:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.16));--danger:light-dark(#c00,#ff4e45);color-scheme:light dark;font-family:Roboto,'YouTube Sans',Arial,sans-serif;font-size:14px;color:var(--fg)} @property --v{syntax:'<number>';inherits:true;initial-value:0}.ds-ring{display:inline-grid;place-items:center;inline-size:64px;block-size:64px}.ds-ring>progress{--fill:var(--fg);grid-area:1/1;appearance:none;inline-size:100%;block-size:100%;margin:0;border:0;border-radius:50%;background:conic-gradient(var(--fill) calc(var(--v)*1%),var(--track) 0);mask-image:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));transition:--v .4s ease-in-out}.ds-ring>progress::-webkit-progress-bar,.ds-ring>progress::-webkit-progress-value{display:none}.ds-ring>progress[data-tone=last]{--fill:var(--amber)}.ds-ring>progress[data-tone=out]{--fill:var(--red)}.ds-num{grid-area:1/1;display:flex;align-items:baseline;line-height:1;font-variant-numeric:tabular-nums}.ds-num b{font-size:22px;font-weight:700}.ds-num small{font-size:12px;font-weight:500;color:var(--muted);margin-inline-start:1px}"
+    },
+    {
+      "name": "Masthead Counter Pill",
+      "kind": "chip",
+      "refersTo": "counter-pill",
+      "description": "Today's count next to YouTube's Create button.",
+      "html": "<button class=\"ds-mpill\"><span class=\"ds-mring\" style=\"--v:40\"></span>2/5</button>",
+      "css": ":host{--red:#ff0033;--amber:#ffb020;--blue:light-dark(#065fd4,#3ea6ff);--fg:light-dark(#0f0f0f,#f1f1f1);--bg:light-dark(#fff,#0f0f0f);--muted:light-dark(#606060,#aaa);--tonal:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.1));--tonal-hover:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.2));--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.12));--track:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.16));--danger:light-dark(#c00,#ff4e45);color-scheme:light dark;font-family:Roboto,'YouTube Sans',Arial,sans-serif;font-size:14px;color:var(--fg)} .ds-mpill{appearance:none;border:0;display:inline-flex;align-items:center;gap:6px;block-size:36px;padding-inline:8px 14px;border-radius:18px;background:var(--tonal);color:var(--fg);font:500 14px/1 Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}.ds-mpill:hover{background:var(--tonal-hover)}.ds-mpill:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.ds-mring{inline-size:22px;block-size:22px;border-radius:50%;background:conic-gradient(var(--red) calc(var(--v)*1%),color-mix(in srgb,currentColor 22%,transparent) 0);mask-image:radial-gradient(closest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px))}"
+    },
+    {
+      "name": "Menu",
+      "kind": "custom",
+      "refersTo": "menu",
+      "description": "In-YouTube popover menu with ring header and 40px rows.",
+      "html": "<div class=\"ds-menu\"><div class=\"ds-mh\"><b>3 left today</b><span>Resets at midnight</span></div><hr><button>Open settings</button><button role=\"menuitemcheckbox\" aria-checked=\"true\">Block scrolling</button></div>",
+      "css": ":host{font-family:Roboto,Arial,sans-serif;font-size:14px} .ds-menu{inline-size:300px;padding:8px 0;border-radius:12px;background:#282828;color:#f1f1f1;box-shadow:0 4px 32px rgb(0 0 0/.4)}.ds-mh{display:grid;padding:8px 16px 12px}.ds-mh b{font-size:16px;font-weight:500;line-height:22px}.ds-mh span{color:#aaa;font-size:12px;line-height:18px}.ds-menu hr{border:0;border-block-start:1px solid rgb(255 255 255/.1);margin:8px 0}.ds-menu button{display:flex;align-items:center;inline-size:100%;min-block-size:40px;padding-inline:16px;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}.ds-menu button:hover{background:rgb(255 255 255/.1)}.ds-menu button:focus-visible{outline:2px solid #3ea6ff;outline-offset:-2px}.ds-menu [aria-checked=true]::after{content:'\\2713';margin-inline-start:auto;color:#3ea6ff}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Fence Inside the House",
+    "overview": "**Creative North Star: \"The Fence Inside the House\"**\n\nShortFence does not arrive as a productivity app with its own brand world. It builds its fence out of YouTube's own materials: Roboto, YouTube's near-black and off-white grounds, its translucent tonal chips, pill buttons, underline tabs and settings rows with switches. Inside youtube.com the content script reads YouTube's own `--yt-spec-*` variables, so the counter follows whatever theme YouTube is in; the settings page and popup reproduce the same values with `light-dark()` and follow the system theme. A person should not be able to tell where YouTube stops and ShortFence starts, except that one thing in the room is counting.\n\nThat one thing is the quota ring. It appears on every surface (above the Like button in the Shorts rail, in the masthead pill next to Create, in the dropdown menu, in the popup, at 120px on the limit screen, and as the segmented limit control on the settings page) and it is the only place colour carries meaning: red for quota and data, amber for the last allowed Short, blue only for focus, switches and checks. Everything else stays in greys. Density is YouTube's: 14px body, 40px menu rows, 36px pills, 16px row padding, calm and compact.\n\nMotion is quiet and short. Routine state changes run 150 to 250ms; the one celebrated moment is the count-up when a Short is counted, a tick-and-pulse on the ring and its chip. Reduced motion keeps only a 200ms linear crossfade of the number. The whole system is built on current platform primitives (popover, modal `<dialog>`, `<progress>`, `<input type=\"checkbox\" switch>`, `light-dark()`, anchor positioning) with a floor of Firefox/Zen 147+ and Chrome 141+.",
+    "keyCharacteristics": [
+      "YouTube-native: Roboto, YouTube's greys and its own CSS variables, no house palette.",
+      "One signature: the quota ring, everywhere the count appears.",
+      "Colour is semantic only: red = quota/data, amber = last one, blue = focus/switch/check.",
+      "Pills, round buttons, underline tabs, settings rows with native switches.",
+      "Flat at rest; shadow only on floating top-layer surfaces (menu, dialog).",
+      "Light and dark from the platform; forced-colors and reduced motion respected."
+    ],
+    "rules": [
+      {
+        "name": "The Three Meanings Rule",
+        "body": "Red means quota or data, amber means one left, blue means focus or on. No hue appears anywhere else, and no new hue is added for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Borrowed Palette Rule",
+        "body": "Inside youtube.com, colours come from YouTube's `--yt-spec-*` variables with dark-theme fallbacks; only red and amber are hard-coded. Outside YouTube, the same values are reproduced with `light-dark()` on `:root`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Count Rule",
+        "body": "Every count, limit, duration and date renders with `font-variant-numeric: tabular-nums`, so numbers never jitter as they change.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ring Number Rule",
+        "body": "In a ring, the count is large and bold, the \"/limit\" is small (0.62em, 500, reduced opacity) and baseline-aligned beside it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Top-Layer Shadow Rule",
+        "body": "Only popovers and dialogs cast shadows. Anything inline in a page stays flat and separates by tone or a 1px line.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do read YouTube's `--yt-spec-*` variables for anything drawn inside youtube.com, with dark-theme fallbacks, and reproduce the same values with `light-dark()` elsewhere.",
+      "Do show the count as the quota ring, backed by a native `<progress>` or labelled input so the value is accessible.",
+      "Do keep red for quota and data, amber (`#ffb020`) for the last allowed Short, and blue for focus, switches and checks.",
+      "Do use pill buttons (36px, 18px radius), 48px round buttons, underline tabs and settings rows with native switches.",
+      "Do keep routine transitions between 150 and 250ms on `cubic-bezier(0.16, 1, 0.3, 1)` or a plain fade; reserve longer motion for data (segment draw 280ms, bar grow 350ms, ring fill 400ms) and the count-up.",
+      "Do collapse every animation to at most a 200ms linear crossfade under `prefers-reduced-motion`.",
+      "Do use platform primitives (popover, modal `<dialog>`, `switch`, anchor positioning) within the Firefox/Zen 147+ and Chrome 141+ floor, with the documented fallbacks."
+    ],
+    "donts": [
+      "Don't introduce a ShortFence brand palette, a second typeface, or colour beyond YouTube's greys and the three meaning hues. Gradients appear only as mechanism (the ring's conic fill, the tab bar's edge-fade mask), never as decoration.",
+      "Don't use red for buttons, links or decoration outside the icon; destructive actions use the separate danger colour.",
+      "Don't put shadows on inline content; only popovers and dialogs float.",
+      "Don't fight YouTube with z-index; overlays go in the top layer.",
+      "Don't show a count without tabular numerals."
+    ]
+  }
+}

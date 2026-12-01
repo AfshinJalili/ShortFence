@@ -1,169 +1,132 @@
-# ShortFence
+<p align="center">
+  <img src="docs/images/icon.png" width="96" height="96" alt="ShortFence icon">
+</p>
 
-Local-first Firefox/Zen **and Chrome** WebExtension that limits and tracks YouTube Shorts.
+<h1 align="center">ShortFence</h1>
 
-ShortFence detects Shorts you actually watch, enforces a daily distinct-video quota (default **5**), can block feed scrolling between Shorts, and keeps private viewing history in `browser.storage.local` / `chrome.storage.local`.
+<p align="center">
+  A daily limit for YouTube Shorts that lives inside YouTube.<br>
+  For Firefox, Zen and Chrome. Local-first: no account, no server, no analytics.
+</p>
+
+---
+
+ShortFence counts the Shorts you actually watch and stops you after your daily limit (5 by default) until local midnight. The counter sits right where you're looking: a ring above the Like button and a pill in YouTube's top bar, both styled to look like part of YouTube.
+
+| Counter menu above the Like button | Limit reached |
+|---|---|
+| <img src="docs/images/counter-menu.png" width="300" alt="Counter menu showing 1 of 5 Shorts, today's list and quick toggles"> | <img src="docs/images/limit-screen.png" width="420" alt="Limit screen: That's your 1 for today, with Watch something longer and Back to Home buttons"> |
+
+## Features
+
+- **A counter in the Shorts player.** A round button above Like shows how many Shorts you've watched, with the limit in small type inside (`3/5`). Its ring fills as you go: white normally, amber on your last Short, red at the limit.
+- **A counter in YouTube's top bar** on every YouTube page, next to the Create button (can be turned off).
+- **The count animates instead of popping a notification.** When a Short is counted, both counters pulse once and the number flips to the new value. With reduced motion turned on, it's a simple crossfade. Screen readers hear "Short counted, 2 left today".
+
+  <img src="docs/images/count-animation.png" alt="Frames of the top-bar counter animating from 3 of 5 to 4 of 5 and turning amber">
+
+- **A quick menu** from either counter: Shorts left, reset time, today's watch time, the Shorts you watched today, and toggles.
+- **A limit screen** when you're out: Shorts are blocked until midnight, with a way back to longer videos.
+- **Optional scroll block:** stay on the Short you opened instead of swiping to the next one.
+- **A settings page** with the limit and rules up front, plus your activity and data on their own tabs.
+- **Private by design.** Everything stays in your browser's extension storage. Export it as JSON or CSV, or clear it any time.
+
+## Settings
+
+Open it from the toolbar popup ("Settings & history") or the counter menu.
+
+<img src="docs/images/settings.png" alt="Settings page, Limit and rules tab: a segmented ring with minus and plus buttons around the number 5, and a list of rules with switches">
+
+- **Limit & rules:** set your daily limit with − / + on the ring (one segment per allowed Short) or type a number. Every change saves immediately.
+  - **Block scrolling between Shorts:** stay on the Short you opened.
+  - **Counter in YouTube's top bar:** show or hide the top-bar pill.
+  - **When a Short counts:** after N seconds or N% of its length, whichever comes first (default 5 seconds or 30%).
+  - **Keep history for:** older Shorts are deleted automatically (default 90 days).
+  - **Debug logging:** writes details to the browser console.
+- **Activity:** the last 7 days against your limit, your top channels, and the full history of counted Shorts.
+- **Data & privacy:** download your history as JSON or CSV, or clear it.
+
+<details>
+<summary>Activity tab and toolbar popup</summary>
+
+<img src="docs/images/activity.png" alt="Activity tab: 7-day bar chart with a dashed limit line, top channels with bars, and a history table">
+
+<img src="docs/images/popup.png" width="320" alt="Toolbar popup: ring showing 3 of 5, toggles, daily limit, and today's Shorts">
+
+</details>
+
+Screenshots use sample data.
+
+## What counts as "watched"
+
+A Short counts when real playback reaches the earlier of the minimum seconds or the minimum percentage of its length. Playback only counts while the Short is playing, the tab is visible, and the video is on screen; seeking doesn't count. The same Short costs at most one slot per day. The allowance resets at local midnight.
+
+## Install
+
+ShortFence isn't on the add-on stores yet, so you build it yourself:
+
+```bash
+git clone https://github.com/AfshinJalili/ShortFence.git
+cd ShortFence
+npm install
+npm run package   # -> web-ext-artifacts/shortfence-<version>.zip (Firefox/Zen) and shortfence-chrome-<version>.zip
+```
+
+- **Zen or Firefox, permanently:** Zen lets you install unsigned add-ons, so ShortFence can load automatically every time you open it. See [docs/install-zen.md](docs/install-zen.md).
+- **Firefox or Zen, for one session:** open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on…** and pick `dist/manifest.json`.
+- **Chrome:** open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `dist-chrome/`.
 
 ## Privacy
 
-- No backend, analytics, telemetry, accounts, or API keys
-- No YouTube Data API calls
-- No remote fonts, scripts, or logging
-- Watch metadata stays in local extension storage on your device
-- Export/clear are local only
+- No backend, analytics, telemetry, account, or API keys.
+- No YouTube Data API calls and no remote fonts or scripts.
+- Stored per counted Short: video id and URL, title, channel, description snippet, duration, timestamps, watch time, and whether you finished it.
+- Not collected: comments, cookies, account data, recommendations, transcripts, or other browsing.
 
-Collected per counted Short (when available): video id/url, title, channel fields, description snippet, duration, timestamps, active watch totals, completion flag.
+## Browser support
 
-Not collected: comments, cookies, account data, recommendations feed, transcripts, or unrelated browsing.
+Firefox and Zen 147+, Chrome 141+. The UI uses built-in browser features instead of custom widgets: popover menus, a native modal `<dialog>`, `<progress>` rings, native switches and `light-dark()` colors. Where a browser lacks something, a small fallback fills in. See [docs/architecture.md](docs/architecture.md#browser-features-and-fallbacks).
 
-## Architecture
+## Development
 
-- **Background:** owns storage, quota, badge, typed message handlers, serialized mutations via async mutex
-  - Firefox/Zen: MV3 `background.scripts` (event page) → `dist/`
-  - Chrome: MV3 `background.service_worker` → `dist-chrome/`
-- **Content script (`document_start` on youtube.com):** SPA route detection, active `<video>` selection, watch accumulation, early shield, blocking overlay, optional no-scroll guard
-  - YouTube-native UI (`counter.ts`, `modals.ts`, `yt-theme.ts`): quota ring above the Like button (floating fallback if the action rail isn't found), optional top-bar pill, dropdown menu, bottom-left snackbar, limit-reached screen. Colors come from YouTube's own CSS variables.
-- **Popup / options pages:** status, settings, history, JSON/CSV export
-- **Shared modules:** date/quota/settings/storage/message types — unit tested without YouTube
+Requires Node.js 20+.
 
-A tiny `browser` polyfill aliases `chrome.*` so one codebase runs on both engines. Message handlers use `sendResponse` + `return true` for Chrome compatibility.
+```bash
+npm install
+npm run build         # dist/ (Firefox) + dist-chrome/ (Chrome)
+npm run typecheck
+npm test
+npm run lint:webext   # Mozilla's add-on linter on dist/
+npm run package       # zips in web-ext-artifacts/
+npm run web-ext:run   # run in Firefox/Zen (ZEN_FIREFOX_BIN=/path/to/zen to pick the binary)
+npm run chrome:run    # run in Chrome (CHROME_BIN=/path/to/chrome)
+npm run icons         # regenerate src/shared/icons.ts from Material Symbols
+```
 
-Timezone note: daily keys use the local calendar date (`YYYY-MM-DD` via `getFullYear/getMonth/getDate`). After a timezone change, a new local date may start earlier/later than expected; existing records remain intact and are not rewritten.
+- How the code is organized: [docs/architecture.md](docs/architecture.md)
+- Product brief (who it's for, principles): [PRODUCT.md](PRODUCT.md)
+- Design system (colors, type, components, motion): [DESIGN.md](DESIGN.md)
 
-## Icons
-
-The icon source is `public/icons/icon.svg` (48px+) and `public/icons/icon-small.svg` (16/32px). Regenerate the PNGs with:
+**Icons:** UI icons come from Google's [Material Symbols](https://fonts.google.com/icons) (Rounded, Apache-2.0) via `@material-symbols/svg-400`. `scripts/gen-icons.mjs` copies the ones we use into `src/shared/icons.ts`; add a name there and run `npm run icons`. The app icon is `public/icons/icon.svg` (and `icon-small.svg` for 16/32px). Regenerate its PNGs with:
 
 ```bash
 for s in 48 96 128; do rsvg-convert -w $s -h $s public/icons/icon.svg -o public/icons/icon-$s.png; done
 for s in 16 32; do rsvg-convert -w $s -h $s public/icons/icon-small.svg -o public/icons/icon-$s.png; done
 ```
 
-## Browser support
-
-The UI is built on current platform features rather than custom widgets: popover menus opened by invoker commands and placed with CSS anchor positioning, a native modal `<dialog>` for the limit screen, `<progress>` rings, `<input type="checkbox" switch>`, `light-dark()` colors, and `ariaNotify()` announcements. The manifests set the matching minimums: **Firefox/Zen 147+** and **Chrome 141+**. Within that range, gaps are handled with fallbacks: a small keyboard script where `focusgroup` is missing, `input-switch-polyfill` (loaded only where `switch` is unsupported), a mask where `background-clip: border-area` is missing, and a scripted exit animation where `overlay` transitions are missing.
-
-## Requirements
-
-- Node.js 20+ recommended
-- npm
-- Zen Browser, Firefox, or Chrome/Chromium for temporary loading
-
-## Setup
-
-```bash
-npm install
-```
-
-## Commands
-
-```bash
-npm run build         # -> dist/ (Firefox) + dist-chrome/ (Chrome)
-npm run typecheck
-npm test
-npm run lint:webext   # web-ext lint on Firefox dist/
-npm run package       # Firefox + Chrome zips in web-ext-artifacts/
-npm run web-ext:run   # Firefox/Zen via web-ext
-npm run chrome:run    # Chrome via web-ext chromium target
-```
-
-Zen executable override:
-
-```bash
-ZEN_FIREFOX_BIN="/path/to/zen" npm run web-ext:run
-```
-
-Chrome binary override:
-
-```bash
-CHROME_BIN="/usr/bin/google-chrome" npm run chrome:run
-```
-
-## Load temporarily
-
-### Firefox / Zen
-
-1. `npm run build`
-2. Open `about:debugging#/runtime/this-firefox`
-3. **Load Temporary Add-on…** → `dist/manifest.json`
-
-### Chrome
-
-1. `npm run build`
-2. Open `chrome://extensions`
-3. Enable **Developer mode**
-4. **Load unpacked** → `dist-chrome/`
-
-## Packaging
-
-```bash
-npm run package
-```
-
-Artifacts:
-
-- `web-ext-artifacts/shortfence-<version>.zip` (Firefox/Zen)
-- `web-ext-artifacts/shortfence-chrome-<version>.zip` (Chrome)
-
-Unsigned packages are for development/testing. Permanent Firefox install generally needs Mozilla signing. Chrome Web Store publishing is separate from this repo’s GitHub release zips.
-
-## What counts as “watched”
-
-A Short counts when active playback reaches the earlier of:
-
-- configured minimum active seconds (default **5**)
-- configured minimum percentage of duration (default **30%**)
-
-Only while:
-
-- the active Short video is playing
-- the document is visible
-- the video is visible/connected
-- progress is real playback (seek jumps are ignored)
-
-Same `videoId` costs at most one quota slot per local day.
-
-## Daily reset
-
-Allowance resets at local midnight. Historical records are kept (subject to retention, default 90 days). The UI shows the next reset time.
+**Renaming:** product strings live in `src/shared/brand.ts` and the two manifests in `public/`.
 
 ## Known limitations
 
-- YouTube’s DOM/controls change often. Active-video selection, metadata scraping, and next/previous control blocking are best-effort with fallbacks.
-- No-scroll mode cannot perfectly stop every internal YouTube navigation path; a route guard restores/blocks when possible.
-- This extension cannot control the native YouTube mobile apps.
-- Users can disable/uninstall their own extension at any time.
-- Multi-tab races are serialized in the background script; extremely unusual storage failures refuse unsafe overwrites.
+- YouTube changes its page often. Finding the Like button, reading titles and blocking navigation are best-effort; if the counter can't find its spot above Like, it floats at the bottom right instead.
+- Scroll blocking can't stop every internal YouTube navigation path.
+- It can't affect the YouTube mobile apps, and you can always disable your own extension.
 
-## Manual verification checklist
+## Roadmap
 
-Verified in web-ext Zen soak (2026-08-12) unless noted:
+- Mozilla (AMO) signing and a Chrome Web Store listing
+- Optional sync, while keeping local-first as the default
 
-- [x] Direct Short open detected
-- [x] Paused Short stays paused (no auto-resume fight)
-- [x] Next Short blocked after limit (full-page overlay)
-- [x] Two YouTube tabs both see exhaustion / block
-- [x] Home hides Shorts rails when exhausted
-- [x] New local date starts fresh allowance (unit tests)
-- [x] Chrome unpacked load / process smoke (1.1.0)
-- [ ] Normal YouTube pages unchanged
-- [ ] In-app navigation to another Short detected
-- [ ] Merely appearing does not count
-- [ ] 5th qualifying Short remains playable
-- [ ] Limit screen "Watch something longer" / "Back to Home" buttons work
-- [ ] Leaving `/shorts/` removes overlay/guards
-- [ ] No-scroll blocks feed navigation
-- [ ] No-scroll still allows typing / nested panel scroll
-- [ ] Popup totals match history
-- [ ] JSON/CSV export look correct
-- [ ] Clear-history confirmation works
+## License
 
-## Later
-
-- AMO / Mozilla signing for permanent Firefox install
-- Chrome Web Store listing
-- Optional sync or topic tags (keep local-first default)
-
-## Rename
-
-Product strings are centralized in `src/shared/brand.ts` (`PRODUCT_NAME`, `PRODUCT_ID`) plus `public/manifest.firefox.json` / `public/manifest.chrome.json`.
+MIT, see [LICENSE](LICENSE). Material Symbols icons are © Google, Apache-2.0.

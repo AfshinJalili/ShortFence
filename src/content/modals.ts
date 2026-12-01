@@ -1,122 +1,38 @@
 import { formatResetTime } from "@shared/date";
-import { createRing, ensureStyles, formatDuration, hidePopoverAnimated, updateRing } from "./yt-theme";
+import { createRing, ensureStyles, formatDuration, updateRing } from "./yt-theme";
 
-const REGION_ID = "shortfence-toasts";
-const LIVE_ID = "shortfence-toasts-live";
-const COUNT_ID = "shortfence-count-modal";
+const LIVE_ID = "shortfence-announcer";
 const BLOCK_ID = "shortfence-overlay-root";
-const TOAST_MS = 4000;
 
-// ---------- toast ----------
-
-/** One persistent, named region that every toast is added to. */
-function toastRegion(): HTMLElement {
-  let region = document.getElementById(REGION_ID);
-  if (region) return region;
-  region = document.createElement("div");
-  region.id = REGION_ID;
-  region.className = "sf-yt";
-  region.setAttribute("role", "region");
-  region.setAttribute("aria-label", "ShortFence notifications");
-  // Live-region fallback for browsers without ariaNotify().
-  const live = document.createElement("div");
-  live.id = LIVE_ID;
-  live.className = "sf-visually-hidden";
-  live.setAttribute("aria-live", "polite");
-  region.append(live);
-  document.documentElement.append(region);
-  return region;
-}
-
-function announce(text: string): void {
-  const doc = document as Document & { ariaNotify?: (message: string) => void };
-  if (typeof doc.ariaNotify === "function") {
-    doc.ariaNotify(text);
-    return;
-  }
-  const live = document.getElementById(LIVE_ID);
-  if (live) live.textContent = text;
-}
-
-export function hideCountModal(): void {
-  const toast = document.getElementById(COUNT_ID);
-  if (!toast) return;
-  if (toast.matches(":popover-open")) toast.hidePopover();
-  toast.remove();
-}
+// ---------- count announcement ----------
 
 /**
- * Bottom-left toast, like YouTube's "Saved to Watch later". Only shown when a
- * Short was just counted; the same numbers are always visible on the counter,
- * so a short auto-dismiss doesn't lose information.
+ * The visible feedback for a counted Short is the counter's own animation
+ * (see counter.ts); this only makes sure screen readers hear it too.
  */
-export function showCountModal(input: {
-  count: number;
-  limit: number;
-  remaining: number;
-  justCounted: boolean;
-}): void {
-  if (!input.justCounted) return;
-  // Never surface a toast behind the limit dialog.
-  if (isBlockOverlayVisible()) return;
-  hideCountModal();
+function liveRegion(): HTMLElement {
+  let live = document.getElementById(LIVE_ID);
+  if (live) return live;
+  live = document.createElement("div");
+  live.id = LIVE_ID;
+  live.className = "sf-yt sf-visually-hidden";
+  live.setAttribute("aria-live", "polite");
+  document.documentElement.append(live);
+  return live;
+}
+
+export function announceCount(input: { count: number; limit: number; remaining: number }): void {
   ensureStyles();
-
-  const toast = document.createElement("div");
-  toast.id = COUNT_ID;
-  toast.className = "sf-toast";
-  toast.setAttribute("popover", "manual");
-  // The Short that uses up the quota is still allowed: amber "last one", not red.
-  if (input.remaining <= 0) toast.dataset.tone = "last";
-
-  const ring = createRing({ decorative: true });
-  updateRing(ring, input.count, input.limit, { showNumber: false });
-
-  const text = document.createElement("span");
-  text.className = "sf-toast-text";
-  let message: string;
-  if (input.remaining <= 0) {
-    const b = document.createElement("b");
-    b.textContent = "Last one. ";
-    text.append(b, `This is Short ${input.count} of ${input.limit}.`);
-    message = `Last one. This is Short ${input.count} of ${input.limit}.`;
-  } else {
-    message = `Short counted. ${input.remaining} left today.`;
-    text.textContent = `Short counted · ${input.remaining} left today`;
+  const message =
+    input.remaining <= 0
+      ? `Short counted. That was your last one today, ${input.count} of ${input.limit}.`
+      : `Short counted. ${input.remaining} left today.`;
+  const doc = document as Document & { ariaNotify?: (message: string) => void };
+  if (typeof doc.ariaNotify === "function") {
+    doc.ariaNotify(message);
+    return;
   }
-
-  const close = document.createElement("button");
-  close.type = "button";
-  close.setAttribute("aria-label", "Dismiss");
-  close.setAttribute("commandfor", COUNT_ID);
-  close.setAttribute("command", "hide-popover");
-  close.textContent = "✕";
-
-  toast.append(ring, text, close);
-  toastRegion().append(toast);
-  toast.showPopover();
-  announce(message);
-
-  // Auto-dismiss, but never while focus is inside the toast.
-  let timer = 0;
-  const schedule = (): void => {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      if (toast.contains(document.activeElement)) return;
-      void hidePopoverAnimated(toast).then(() => {
-        if (!toast.matches(":popover-open")) toast.remove();
-      });
-    }, TOAST_MS);
-  };
-  toast.addEventListener("focusin", () => window.clearTimeout(timer));
-  toast.addEventListener("focusout", schedule);
-  toast.addEventListener("toggle", (event) => {
-    if ((event as ToggleEvent).newState === "closed") {
-      window.clearTimeout(timer);
-      toast.remove();
-    }
-  });
-  schedule();
+  liveRegion().textContent = message;
 }
 
 // ---------- limit reached ----------
@@ -173,7 +89,6 @@ function openModal(dialog: HTMLDialogElement): void {
  */
 export function showBlockOverlay(model: BlockOverlayModel): void {
   hideBlockOverlay();
-  hideCountModal();
   ensureStyles();
 
   const dialog = document.createElement("dialog");

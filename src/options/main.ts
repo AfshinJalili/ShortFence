@@ -2,184 +2,451 @@ import "@shared/browser-polyfill";
 import { PRODUCT_NAME } from "@shared/brand";
 import { formatResetTime } from "@shared/date";
 import { sendMessage } from "@shared/messages";
-import type { HistoryStats, Settings } from "@shared/types";
+import { hydrateIcons, iconSvg } from "@shared/icons";
 import { ensureSwitchSupport } from "@shared/switch-support";
+import type { HistoryStats, Settings, TodaySummary } from "@shared/types";
 
-const productName = document.getElementById("product-name");
-const errorEl = document.getElementById("error");
-const todaySummary = document.getElementById("today-summary");
-const resetLabel = document.getElementById("reset-label");
-const form = document.getElementById("settings-form") as HTMLFormElement | null;
-const dailyLimit = document.getElementById("daily-limit") as HTMLInputElement | null;
-const minSeconds = document.getElementById("min-seconds") as HTMLInputElement | null;
-const minPercent = document.getElementById("min-percent") as HTMLInputElement | null;
-const retention = document.getElementById("retention") as HTMLInputElement | null;
-const navToggle = document.getElementById("nav-toggle") as HTMLInputElement | null;
-const pillToggle = document.getElementById("pill-toggle") as HTMLInputElement | null;
-const debugToggle = document.getElementById("debug-toggle") as HTMLInputElement | null;
-const weekChart = document.getElementById("week-chart");
-const totalShorts = document.getElementById("total-shorts");
-const totalTime = document.getElementById("total-time");
-const topChannels = document.getElementById("top-channels");
-const channelsEmpty = document.getElementById("channels-empty");
-const historyBody = document.getElementById("history-body");
+const $ = <T extends HTMLElement = HTMLElement>(id: string): T =>
+  document.getElementById(id) as T;
 
-if (productName) productName.textContent = PRODUCT_NAME;
+const productName = $("product-name");
+const errorEl = $("error");
+const quota = $("quota");
+const quotaRing = document.getElementById("quota-ring") as unknown as SVGSVGElement;
+const dailyLimit = $<HTMLInputElement>("daily-limit");
+const limitDown = $<HTMLButtonElement>("limit-down");
+const limitUp = $<HTMLButtonElement>("limit-up");
+const todayLine = $("today-line");
+const resetLabel = $("reset-label");
+const minSeconds = $<HTMLInputElement>("min-seconds");
+const minPercent = $<HTMLInputElement>("min-percent");
+const retention = $<HTMLInputElement>("retention");
+const navToggle = $<HTMLInputElement>("nav-toggle");
+const pillToggle = $<HTMLInputElement>("pill-toggle");
+const debugToggle = $<HTMLInputElement>("debug-toggle");
+const saveStatus = $("save-status");
+const totals = $("totals");
+const weekChart = $("week-chart");
+const topChannels = $("top-channels");
+const channelsEmpty = $("channels-empty");
+const historyBody = $("history-body");
+const historyEmpty = $("history-empty");
+const confirmClear = $<HTMLDialogElement>("confirm-clear");
+
+productName.textContent = PRODUCT_NAME;
+hydrateIcons();
+
+// The history header sticks just under the sticky masthead.
+const masthead = document.querySelector<HTMLElement>(".masthead");
+if (masthead) {
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--masthead-h", `${masthead.offsetHeight}px`);
+  }).observe(masthead);
+}
+
+const LIMIT_MIN = 0;
+const LIMIT_MAX = 100;
+
+let summary: TodaySummary | null = null;
+let shownLimit = -1;
+
+// ---------- errors & save status ----------
 
 function showError(message: string): void {
-  if (!errorEl) return;
   errorEl.textContent = message;
-  errorEl.classList.remove("hidden");
+  errorEl.hidden = false;
 }
 
 function clearError(): void {
-  errorEl?.classList.add("hidden");
+  errorEl.hidden = true;
 }
+
+let statusTimer = 0;
+function setStatus(state: "saving" | "saved" | "error", text: string): void {
+  window.clearTimeout(statusTimer);
+  saveStatus.dataset.state = state;
+  saveStatus.textContent = text;
+  if (state === "saved") {
+    statusTimer = window.setTimeout(() => {
+      delete saveStatus.dataset.state;
+    }, 2000);
+  }
+}
+
+// ---------- tabs ----------
+
+const tabs = [...document.querySelectorAll<HTMLButtonElement>(".tablist button")];
+const panelFor = (tab: HTMLButtonElement): HTMLElement => $(tab.id.replace("tab-", "panel-"));
+const hasNativeFocusGroup = Object.hasOwn(HTMLElement.prototype, "focusGroup");
+const HASHES: Record<string, string> = { "tab-rules": "#rules", "tab-activity": "#activity", "tab-data": "#data" };
+
+function selectTab(selected: HTMLButtonElement, opts: { focus?: boolean; updateHash?: boolean } = {}): void {
+  for (const tab of tabs) {
+    const on = tab === selected;
+    tab.setAttribute("aria-selected", String(on));
+    tab.toggleAttribute("focusgroupstart", on);
+    // Keep the tab stop on the selected tab (the polyfill otherwise keeps the
+    // last-focused one after a click or find-in-page selection).
+    if (!hasNativeFocusGroup) tab.tabIndex = on ? 0 : -1;
+    const panel = panelFor(tab);
+    if (on) {
+      panel.hidden = false;
+      panel.removeAttribute("hidden");
+    } else {
+      panel.setAttribute("hidden", "until-found");
+    }
+  }
+  selected.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (opts.focus) selected.focus();
+  if (opts.updateHash) history.replaceState(null, "", HASHES[selected.id]);
+}
+
+// Selection follows focus (arrow keys move focus within the focusgroup).
+for (const tab of tabs) {
+  tab.addEventListener("click", () => selectTab(tab, { updateHash: true }));
+  tab.addEventListener("focus", () => {
+    if (tab.getAttribute("aria-selected") !== "true") selectTab(tab, { updateHash: true });
+  });
+  // Find-in-page revealed a hidden panel: select its tab.
+  panelFor(tab).addEventListener("beforematch", () => selectTab(tab, { updateHash: true }));
+}
+
+function selectFromHash(): void {
+  const id = Object.entries(HASHES).find(([, hash]) => hash === location.hash)?.[0];
+  const tab = tabs.find((t) => t.id === id);
+  if (tab) selectTab(tab);
+}
+window.addEventListener("hashchange", selectFromHash);
+selectFromHash();
+
+async function ensureFocusGroupSupport(): Promise<void> {
+  if (hasNativeFocusGroup) return;
+  // The polyfill doesn't infer roles; add the tablist/tab roles it would.
+  const list = document.querySelector(".tablist");
+  list?.setAttribute("role", "tablist");
+  for (const tab of tabs) tab.setAttribute("role", "tab");
+  const { polyfill } = await import("@microsoft/focusgroup-polyfill/shadowless");
+  polyfill(document.body);
+}
+
+// ---------- quota ring (one segment per allowed Short) ----------
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const R = 88;
+const C = 100;
+
+function arcPath(startDeg: number, endDeg: number): string {
+  const rad = (d: number): number => ((d - 90) * Math.PI) / 180;
+  const x1 = C + R * Math.cos(rad(startDeg));
+  const y1 = C + R * Math.sin(rad(startDeg));
+  const x2 = C + R * Math.cos(rad(endDeg));
+  const y2 = C + R * Math.sin(rad(endDeg));
+  const large = endDeg - startDeg > 180 ? 1 : 0;
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${R} ${R} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+}
+
+function drawRing(limit: number, used: number): void {
+  const previous = shownLimit;
+  shownLimit = limit;
+  quotaRing.replaceChildren();
+  const remaining = limit - used;
+  quota.dataset.tone = limit > 0 && remaining === 1 ? "last" : remaining <= 0 ? "out" : "ok";
+
+  // Past ~36 segments the gaps stop reading; draw a continuous ring instead.
+  const segments = Math.max(1, Math.min(limit, 36));
+  const continuous = limit > 36 || limit === 0;
+  const gap = continuous ? 0 : segments === 1 ? 0 : 3;
+  const span = 360 / segments;
+
+  if (continuous) {
+    const track = document.createElementNS(SVG_NS, "circle");
+    track.setAttribute("cx", String(C));
+    track.setAttribute("cy", String(C));
+    track.setAttribute("r", String(R));
+    track.setAttribute("class", "seg");
+    track.setAttribute("fill", "none");
+    track.setAttribute("stroke-width", "12");
+    quotaRing.append(track);
+    if (limit > 0 && used > 0) {
+      const frac = Math.min(1, used / limit);
+      const p = document.createElementNS(SVG_NS, "path");
+      p.setAttribute("d", frac >= 1 ? arcPath(0, 359.99) : arcPath(0, frac * 360));
+      p.setAttribute("class", "seg used");
+      quotaRing.append(p);
+    }
+    return;
+  }
+
+  for (let i = 0; i < segments; i++) {
+    const p = document.createElementNS(SVG_NS, "path");
+    const start = i * span + gap / 2;
+    const end = (i + 1) * span - gap / 2;
+    p.setAttribute("d", segments === 1 ? arcPath(0, 359.99) : arcPath(start, end));
+    p.setAttribute("pathLength", "1");
+    p.setAttribute("stroke-dasharray", "1 1");
+    const cls = ["seg"];
+    if (i < used) cls.push("used");
+    // A segment the user just added draws itself in.
+    if (previous >= 0 && limit > previous && i >= previous) cls.push("added");
+    p.setAttribute("class", cls.join(" "));
+    quotaRing.append(p);
+  }
+}
+
+function renderLimit(limit: number): void {
+  const used = summary?.count ?? 0;
+  if (document.activeElement !== dailyLimit) dailyLimit.value = String(limit);
+  limitDown.disabled = limit <= LIMIT_MIN;
+  limitUp.disabled = limit >= LIMIT_MAX;
+  drawRing(limit, used);
+  const left = Math.max(0, limit - used);
+  todayLine.textContent =
+    limit === 0
+      ? "Shorts are off"
+      : left === 0
+        ? `All ${limit} watched today`
+        : `${used} of ${limit} watched today`;
+  if (summary) {
+    const watched = summary.watchedSecondsToday ? ` · ${formatDuration(summary.watchedSecondsToday)} watched` : "";
+    resetLabel.textContent = `Resets ${formatResetTime(summary.nextResetAt)}${watched}`;
+  }
+}
+
+// ---------- saving ----------
+
+let saveChain: Promise<unknown> = Promise.resolve();
+
+function save(patch: Partial<Settings>): void {
+  setStatus("saving", "Saving…");
+  saveChain = saveChain
+    .then(() => sendMessage({ type: "UPDATE_SETTINGS", settings: patch }))
+    .then((settings) => {
+      fillSettings(settings);
+      setStatus("saved", "Saved");
+      clearError();
+    })
+    .catch((error) => {
+      setStatus("error", "Couldn't save");
+      showError(error instanceof Error ? error.message : "Couldn't save your settings. Try again.");
+    });
+}
+
+function clampField(input: HTMLInputElement): number | null {
+  if (input.value.trim() === "" || !input.checkValidity()) {
+    input.reportValidity();
+    return null;
+  }
+  return Number(input.value);
+}
+
+function stepLimit(delta: number): void {
+  const current = Number(dailyLimit.value) || 0;
+  const next = Math.min(LIMIT_MAX, Math.max(LIMIT_MIN, current + delta));
+  if (next === current) return;
+  dailyLimit.value = String(next);
+  renderLimit(next);
+  save({ dailyLimit: next });
+}
+
+limitDown.addEventListener("click", () => stepLimit(-1));
+limitUp.addEventListener("click", () => stepLimit(1));
+dailyLimit.addEventListener("input", () => {
+  const n = Number(dailyLimit.value);
+  if (dailyLimit.value !== "" && dailyLimit.checkValidity()) renderLimit(n);
+});
+dailyLimit.addEventListener("change", () => {
+  const n = clampField(dailyLimit);
+  if (n !== null) save({ dailyLimit: n });
+});
+
+const numberFields: Array<[HTMLInputElement, keyof Settings]> = [
+  [minSeconds, "minWatchSeconds"],
+  [minPercent, "minWatchPercentage"],
+  [retention, "historyRetentionDays"],
+];
+for (const [input, key] of numberFields) {
+  input.addEventListener("change", () => {
+    const n = clampField(input);
+    if (n !== null) save({ [key]: n } as Partial<Settings>);
+  });
+}
+
+const switches: Array<[HTMLInputElement, keyof Settings]> = [
+  [navToggle, "disableFeedNavigation"],
+  [pillToggle, "showMastheadCounter"],
+  [debugToggle, "debugLogging"],
+];
+for (const [input, key] of switches) {
+  input.addEventListener("change", () => save({ [key]: input.checked } as Partial<Settings>));
+}
+
+$("reset-settings").addEventListener("click", () => {
+  setStatus("saving", "Resetting…");
+  void sendMessage({ type: "RESET_SETTINGS" })
+    .then(async (settings) => {
+      fillSettings(settings);
+      await refreshSummary();
+      setStatus("saved", "Defaults restored");
+    })
+    .catch((error) => {
+      setStatus("error", "Couldn't reset");
+      showError(error instanceof Error ? error.message : "Couldn't reset your settings.");
+    });
+});
+
+function fillSettings(settings: Settings): void {
+  if (document.activeElement !== minSeconds) minSeconds.value = String(settings.minWatchSeconds);
+  if (document.activeElement !== minPercent) minPercent.value = String(settings.minWatchPercentage);
+  if (document.activeElement !== retention) retention.value = String(settings.historyRetentionDays);
+  navToggle.checked = settings.disableFeedNavigation;
+  pillToggle.checked = settings.showMastheadCounter;
+  debugToggle.checked = settings.debugLogging;
+  if (summary) summary = { ...summary, limit: settings.dailyLimit };
+  renderLimit(settings.dailyLimit);
+}
+
+// ---------- activity ----------
 
 function formatDuration(seconds: number | null): string {
   if (seconds === null || !Number.isFinite(seconds)) return "–";
   const s = Math.round(seconds);
   const m = Math.floor(s / 60);
   const r = s % 60;
-  return m > 0 ? `${m}m ${r}s` : `${r}s`;
+  if (m === 0) return `${r}s`;
+  if (m < 60) return r ? `${m}m ${r}s` : `${m}m`;
+  return `${Math.floor(m / 60)}h ${m % 60}m`;
 }
 
-function fillSettings(settings: Settings): void {
-  if (dailyLimit) dailyLimit.value = String(settings.dailyLimit);
-  if (minSeconds) minSeconds.value = String(settings.minWatchSeconds);
-  if (minPercent) minPercent.value = String(settings.minWatchPercentage);
-  if (retention) retention.value = String(settings.historyRetentionDays);
-  if (navToggle) navToggle.checked = settings.disableFeedNavigation;
-  if (pillToggle) pillToggle.checked = settings.showMastheadCounter;
-  if (debugToggle) debugToggle.checked = settings.debugLogging;
+const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+
+function parseDateKey(key: string): Date {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
 }
 
-function renderHistory(history: HistoryStats, limit: number, nextResetAt: string): void {
-  if (todaySummary) {
-    todaySummary.textContent = `${history.todayCount} / ${limit} Shorts today`;
-  }
-  if (resetLabel) {
-    resetLabel.textContent = `Local reset: ${formatResetTime(nextResetAt)}`;
-  }
-  if (totalShorts) totalShorts.textContent = String(history.totalShorts);
-  if (totalTime) totalTime.textContent = formatDuration(history.totalWatchedSeconds);
 
-  if (weekChart) {
-    weekChart.replaceChildren();
-    const max = Math.max(1, ...history.last7Days.map((d) => d.count));
-    for (const day of [...history.last7Days].reverse()) {
-      const wrap = document.createElement("div");
-      wrap.className = "day";
-      const bar = document.createElement("div");
-      bar.className = "bar";
-      bar.style.height = `${Math.max(8, Math.round((day.count / max) * 90))}px`;
-      bar.title = `${day.dateKey}: ${day.count}`;
-      const label = document.createElement("div");
-      label.className = "label";
-      label.textContent = `${day.dateKey.slice(5)}\n${day.count}`;
-      wrap.append(bar, label);
-      weekChart.append(wrap);
-    }
-  }
+function renderActivity(history: HistoryStats, limit: number): void {
+  const totalWord = history.totalShorts === 1 ? "Short" : "Shorts";
+  totals.replaceChildren();
+  const b1 = document.createElement("b");
+  b1.textContent = `${history.totalShorts} ${totalWord}`;
+  const b2 = document.createElement("b");
+  b2.textContent = formatDuration(history.totalWatchedSeconds);
+  totals.append(b1, " in your history, ", b2, " watched in total.");
 
-  if (topChannels) {
-    topChannels.replaceChildren();
-    for (const channel of history.topChannels) {
-      const li = document.createElement("li");
-      li.textContent = `${channel.name} (${channel.count})`;
-      topChannels.append(li);
-    }
-  }
-  channelsEmpty?.classList.toggle("hidden", history.topChannels.length > 0);
-
-  if (historyBody) {
-    historyBody.replaceChildren();
-    for (const view of history.recent) {
-      const tr = document.createElement("tr");
-      const cells = [
-        view.dateKey,
-        view.title ?? view.videoId,
-        view.channelName ?? view.channelHandle ?? "–",
-        formatDuration(view.durationSeconds),
-        formatDuration(view.totalWatchedSeconds),
-        view.completed ? "yes" : "no",
-      ];
-      cells.forEach((value, index) => {
-        const td = document.createElement("td");
-        if (index === 1) {
-          const a = document.createElement("a");
-          a.href = view.url;
-          a.target = "_blank";
-          a.rel = "noreferrer";
-          a.textContent = value;
-          td.append(a);
-        } else {
-          td.textContent = value;
-        }
-        tr.append(td);
-      });
-      historyBody.append(tr);
-    }
-  }
-}
-
-async function load(): Promise<void> {
-  clearError();
-  try {
-    const [settings, summary, history] = await Promise.all([
-      sendMessage({ type: "GET_SETTINGS" }),
-      sendMessage({ type: "GET_TODAY_SUMMARY" }),
-      sendMessage({ type: "GET_HISTORY" }),
-    ]);
-    fillSettings(settings);
-    renderHistory(history, summary.limit, summary.nextResetAt);
-  } catch (error) {
-    showError(error instanceof Error ? error.message : "Failed to load data.");
-  }
-}
-
-form?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  void (async () => {
-    try {
-      await sendMessage({
-        type: "UPDATE_SETTINGS",
-        settings: {
-          dailyLimit: Number(dailyLimit?.value),
-          minWatchSeconds: Number(minSeconds?.value),
-          minWatchPercentage: Number(minPercent?.value),
-          historyRetentionDays: Number(retention?.value),
-          disableFeedNavigation: Boolean(navToggle?.checked),
-          showMastheadCounter: Boolean(pillToggle?.checked),
-          debugLogging: Boolean(debugToggle?.checked),
-        },
-      });
-      await load();
-    } catch (error) {
-      showError(error instanceof Error ? error.message : "Failed to save settings.");
-    }
-  })();
-});
-
-document.getElementById("reset-settings")?.addEventListener("click", () => {
-  void sendMessage({ type: "RESET_SETTINGS" })
-    .then(() => load())
-    .catch((error) =>
-      showError(error instanceof Error ? error.message : "Failed to reset settings."),
+  // Week chart, oldest to newest, with the current limit as a reference line.
+  weekChart.replaceChildren();
+  const days = [...history.last7Days].reverse();
+  const max = Math.max(1, limit, ...days.map((d) => d.count));
+  days.forEach((day, i) => {
+    const li = document.createElement("li");
+    const isToday = i === days.length - 1;
+    if (isToday) li.classList.add("today");
+    if (day.count === 0) li.classList.add("zero");
+    const date = parseDateKey(day.dateKey);
+    li.setAttribute(
+      "aria-label",
+      `${isToday ? "Today" : dateFormat.format(date)}: ${day.count} ${day.count === 1 ? "Short" : "Shorts"}`,
     );
-});
+    const count = document.createElement("span");
+    count.className = "count";
+    count.setAttribute("aria-hidden", "true");
+    count.textContent = String(day.count);
+    const bar = document.createElement("span");
+    bar.className = "bar";
+    bar.style.setProperty("--h", String(day.count / max));
+    bar.style.setProperty("--i", String(i));
+    const label = document.createElement("span");
+    label.className = "day";
+    label.setAttribute("aria-hidden", "true");
+    label.textContent = isToday ? "Today" : dayFormat.format(date);
+    li.append(count, bar, label);
+    weekChart.append(li);
+  });
+  if (limit > 0) {
+    const line = document.createElement("div");
+    line.className = "limit-line";
+    line.setAttribute("aria-hidden", "true");
+    line.style.setProperty("--limit-h", String(limit / max));
+    const tag = document.createElement("span");
+    tag.textContent = `Limit ${limit}`;
+    line.append(tag);
+    weekChart.append(line);
+  }
 
-document.getElementById("clear-history")?.addEventListener("click", () => {
-  const ok = window.confirm(
-    "Delete all ShortFence watch history on this device? This cannot be undone.",
-  );
-  if (!ok) return;
-  void sendMessage({ type: "CLEAR_HISTORY" })
-    .then(() => load())
-    .catch((error) =>
-      showError(error instanceof Error ? error.message : "Failed to clear history."),
-    );
-});
+  // Top channels with a share bar relative to the leader.
+  topChannels.replaceChildren();
+  const lead = history.topChannels[0]?.count ?? 1;
+  for (const channel of history.topChannels) {
+    const li = document.createElement("li");
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = channel.name;
+    const n = document.createElement("span");
+    n.className = "n";
+    n.textContent = String(channel.count);
+    const share = document.createElement("span");
+    share.className = "share";
+    share.setAttribute("aria-hidden", "true");
+    const fill = document.createElement("i");
+    fill.style.setProperty("--w", String(channel.count / lead));
+    share.append(fill);
+    li.append(name, n, share);
+    topChannels.append(li);
+  }
+  channelsEmpty.hidden = history.topChannels.length > 0;
+
+  // History table.
+  historyBody.replaceChildren();
+  for (const view of history.recent) {
+    const tr = document.createElement("tr");
+    const date = document.createElement("td");
+    date.className = "date";
+    date.textContent = dateFormat.format(parseDateKey(view.dateKey));
+    const title = document.createElement("td");
+    title.className = "title";
+    const a = document.createElement("a");
+    a.href = view.url;
+    a.target = "_blank";
+    a.rel = "noreferrer";
+    a.textContent = view.title ?? `Short ${view.videoId}`;
+    title.append(a);
+    const channel = document.createElement("td");
+    channel.className = "channel";
+    channel.textContent = view.channelName ?? view.channelHandle ?? "–";
+    const length = document.createElement("td");
+    length.className = "num len";
+    length.textContent = formatDuration(view.durationSeconds);
+    const watched = document.createElement("td");
+    watched.className = "num watched";
+    watched.textContent = formatDuration(view.totalWatchedSeconds);
+    const done = document.createElement("td");
+    done.className = "num";
+    if (view.completed) {
+      const svg = iconSvg("check", "done");
+      svg.removeAttribute("aria-hidden");
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "Yes");
+      done.append(svg);
+    } else {
+      const no = document.createElement("span");
+      no.textContent = "–";
+      no.setAttribute("aria-label", "No");
+      done.append(no);
+    }
+    tr.append(date, title, channel, length, watched, done);
+    historyBody.append(tr);
+  }
+  const hasHistory = history.recent.length > 0;
+  historyEmpty.hidden = hasHistory;
+  (historyBody.closest(".table-wrap") as HTMLElement).hidden = !hasHistory;
+  $<HTMLButtonElement>("export-json").disabled = !hasHistory;
+  $<HTMLButtonElement>("export-csv").disabled = !hasHistory;
+  $<HTMLButtonElement>("clear-history").disabled = !hasHistory;
+}
+
+// ---------- data ----------
 
 function download(filename: string, content: string, type: string): void {
   const blob = new Blob([content], { type });
@@ -191,22 +458,55 @@ function download(filename: string, content: string, type: string): void {
   URL.revokeObjectURL(url);
 }
 
-document.getElementById("export-json")?.addEventListener("click", () => {
+$("export-json").addEventListener("click", () => {
   void sendMessage({ type: "EXPORT_JSON" })
     .then((result) => download("shortfence-history.json", result.json, "application/json"))
-    .catch((error) =>
-      showError(error instanceof Error ? error.message : "JSON export failed."),
-    );
+    .catch((error) => showError(error instanceof Error ? error.message : "The JSON download failed."));
 });
 
-document.getElementById("export-csv")?.addEventListener("click", () => {
+$("export-csv").addEventListener("click", () => {
   void sendMessage({ type: "EXPORT_CSV" })
     .then((result) => download("shortfence-history.csv", result.csv, "text/csv"))
-    .catch((error) =>
-      showError(error instanceof Error ? error.message : "CSV export failed."),
-    );
+    .catch((error) => showError(error instanceof Error ? error.message : "The CSV download failed."));
 });
 
-void load();
+confirmClear.addEventListener("close", () => {
+  const choice = confirmClear.returnValue;
+  confirmClear.returnValue = "";
+  if (choice !== "clear") return;
+  void sendMessage({ type: "CLEAR_HISTORY" })
+    .then(() => load())
+    .catch((error) => showError(error instanceof Error ? error.message : "Couldn't clear your history."));
+});
+
+// ---------- load ----------
+
+async function refreshSummary(): Promise<void> {
+  summary = await sendMessage({ type: "GET_TODAY_SUMMARY" });
+  renderLimit(summary.limit);
+}
+
+async function load(): Promise<void> {
+  try {
+    const [settings, today, history] = await Promise.all([
+      sendMessage({ type: "GET_SETTINGS" }),
+      sendMessage({ type: "GET_TODAY_SUMMARY" }),
+      sendMessage({ type: "GET_HISTORY" }),
+    ]);
+    summary = today;
+    fillSettings(settings);
+    renderActivity(history, settings.dailyLimit);
+    clearError();
+  } catch (error) {
+    showError(error instanceof Error ? error.message : "Couldn't load your ShortFence data. Reload the page to try again.");
+  }
+}
+
+// Keep the page live while YouTube is open in another tab.
+browser.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && "shortfence_state" in changes) void load();
+});
 
 void ensureSwitchSupport();
+void ensureFocusGroupSupport();
+void load();

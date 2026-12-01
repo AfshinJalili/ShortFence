@@ -1,0 +1,273 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  @property --v { syntax: "<number>"; inherits: true; initial-value: 0; }
+  :root { --yt-bg:#0f0f0f; --yt-menu:#212121; --yt-btn:rgba(255,255,255,.1); --yt-txt:#f1f1f1; --yt-sub:#aaa; --red:#ff0033; --amber:#ffb020; --blue:#3ea6ff; --sep:rgba(255,255,255,.1); }
+  .sec { margin: 0 0 32px; }
+  .sec > h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  .sec > p { margin: 0 0 12px; color: var(--muted-foreground); font-size: 13px; line-height: 1.45; }
+  .yt { background: var(--yt-bg); color: var(--yt-txt); font-family: Roboto, Arial, sans-serif; border-radius: var(--radius); padding: 16px; }
+  .k { display:inline-block; font: 700 10px/1 Roboto, Arial; letter-spacing: .08em; color: var(--red); margin-bottom: 6px; }
+  .cap { font-size: 12px; color: var(--yt-sub); line-height: 1.4; margin-top: 10px; }
+  .cap b { color: var(--yt-txt); font-weight: 500; }
+
+  /* ---------- counter demo ---------- */
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .variant { background: #181818; border-radius: 12px; padding: 16px; }
+  .variant h3 { margin: 0 0 2px; font-size: 14px; font-weight: 500; }
+  .stage { display: flex; align-items: center; justify-content: space-around; gap: 16px; min-height: 120px; }
+  .ring { position: relative; display: inline-grid; place-items: center; inline-size: var(--s); block-size: var(--s); flex: none; }
+  .ring i { grid-area: 1/1; inline-size: 100%; block-size: 100%; border-radius: 50%;
+    background: conic-gradient(var(--fill, #fff) calc(var(--v) * 1%), rgba(255,255,255,.2) 0);
+    mask: radial-gradient(closest-side, transparent calc(100% - var(--t)), #000 calc(100% - var(--t) + .5px));
+    transition: --v .5s cubic-bezier(.16,1,.3,1), background-color .3s; }
+  .ring[data-tone="last"] { --fill: var(--amber); }
+  .ring[data-tone="out"] { --fill: var(--red); }
+  .num { grid-area: 1/1; display: flex; align-items: baseline; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .num small { font-size: .62em; font-weight: 500; opacity: .75; margin-left: 1px; }
+  .ring[data-tone="out"] .num .cur { color: var(--red); }
+  /* digit window: old and new digit stacked, clipped */
+  .roll { display: inline-grid; overflow: hidden; block-size: 1.1em; }
+  .roll > span { grid-area: 1/1; display: block; }
+
+  .rail { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; }
+  .rail .btn { inline-size: 48px; block-size: 48px; border-radius: 50%; background: var(--yt-btn); display: grid; place-items: center; }
+  .rail .ring { --s: 40px; --t: 2.5px; font-size: 16px; }
+  .rail .lbl { block-size: 18px; overflow: hidden; display: grid; }
+  .rail .lbl > span { grid-area: 1/1; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; block-size: 36px; padding: 0 14px 0 8px; border-radius: 18px; background: var(--yt-btn); font: 500 14px/1 Roboto, Arial; }
+  .pill .ring { --s: 22px; --t: 3.5px; --fill: var(--red); }
+  .pill .ring[data-tone="last"] { --fill: var(--amber); }
+  .pill .txt { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
+  .like { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:12px; opacity:.7 }
+  .like .btn { inline-size:48px; block-size:48px; border-radius:50%; background:var(--yt-btn); display:grid; place-items:center; font-size:20px; }
+
+  /* Variant A — odometer: digits roll up, ring sweeps */
+  .A .roll > .out { animation: rollOut .42s cubic-bezier(.16,1,.3,1) both; }
+  .A .roll > .in { animation: rollIn .42s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes rollOut { to { transform: translateY(-110%); opacity: 0; } }
+  @keyframes rollIn { from { transform: translateY(110%); opacity: 0; } }
+
+  /* Variant B — tick: ring flashes a bright arc, chip gives one soft pulse, number swaps with a scale */
+  .B .btn.hit, .B .pill.hit { animation: pulse .5s cubic-bezier(.16,1,.3,1); }
+  .B .ring.hit::after { content:""; grid-area:1/1; inline-size:100%; block-size:100%; border-radius:50%;
+    box-shadow: 0 0 0 0 var(--fill,#fff); animation: halo .6s ease-out; }
+  .B .roll > .out { animation: fadeOut .2s ease-in both; }
+  .B .roll > .in { animation: popIn .45s cubic-bezier(.16,1,.3,1) .12s both; }
+  @keyframes pulse { 40% { transform: scale(1.08); background: rgba(255,255,255,.2); } }
+  @keyframes halo { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--fill,#fff) 70%, transparent); } to { box-shadow: 0 0 0 10px transparent; } }
+  @keyframes fadeOut { to { opacity: 0; transform: scale(.6); } }
+  @keyframes popIn { from { opacity: 0; transform: scale(1.6); } }
+
+  /* reduced motion: no travel, no scale; crossfade + ring snaps */
+  .reduced .ring i { transition: none; }
+  .reduced .roll > .out, .reduced .roll > .in, .reduced .btn.hit, .reduced .pill.hit, .reduced .ring.hit::after { animation: none !important; }
+  .reduced .roll > .out { opacity: 0; transition: opacity .2s; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+  .controls button { appearance:none; border:0; border-radius:18px; height:34px; padding:0 14px; font:500 13px Roboto, Arial; cursor:pointer; background:#f1f1f1; color:#0f0f0f; }
+  .controls button.g { background: var(--yt-btn); color: var(--yt-txt); }
+  .controls label { font-size: 12px; color: var(--yt-sub); display:flex; gap:6px; align-items:center; margin-left:auto; }
+  .sr { font-size: 11px; color: var(--yt-sub); margin-top: 8px; min-height: 1.4em; }
+
+  /* ---------- dashboard sketches ---------- */
+  .cards { display: grid; gap: 16px; }
+  .card { background: #181818; border-radius: 12px; padding: 14px; }
+  .card h3 { margin: 0; font-size: 14px; font-weight: 500; }
+  .card .d { font-size: 12px; color: var(--yt-sub); margin: 2px 0 10px; line-height: 1.4; }
+  .mock { background: var(--yt-bg); border-radius: 8px; overflow: hidden; font-size: 10px; border: 1px solid #2a2a2a; }
+  .top { display:flex; align-items:center; gap:8px; height:34px; padding:0 12px; border-bottom:1px solid var(--sep); font-weight:500; font-size:12px; }
+  .logo { width:16px; height:16px; border-radius:4px; background: var(--red); position: relative; }
+  .logo::after { content:""; position:absolute; inset:3px; border-radius:50%; border:2px solid #fff; border-right-color: transparent; }
+  .tabs { display:flex; gap:16px; padding: 0 12px; border-bottom:1px solid var(--sep); }
+  .tabs span { padding: 8px 0; color: var(--yt-sub); font-size: 11px; font-weight: 500; }
+  .tabs span.on { color: var(--yt-txt); box-shadow: inset 0 -2px 0 var(--yt-txt); }
+  .h { font-size: 11px; font-weight: 500; margin: 0 0 6px; }
+  .sub { color: var(--yt-sub); font-size: 9px; }
+  .panel { background: var(--yt-menu); border-radius: 8px; padding: 10px; }
+  .row { display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid var(--sep); }
+  .row:first-of-type { border-top:0; }
+  .row .t { flex:1; }
+  .sw { width:22px; height:9px; border-radius:5px; background: rgba(255,255,255,.25); position:relative; flex:none; }
+  .sw::after { content:""; position:absolute; top:-2px; left:-1px; width:13px; height:13px; border-radius:50%; background:#ccc; }
+  .sw.on { background: rgba(62,166,255,.5); } .sw.on::after { left:10px; background: var(--blue); }
+  .fld { width:28px; height:16px; border-radius:4px; border:1px solid #3a3a3a; display:grid; place-items:center; font-size:9px; }
+  .seg { --n: 5; --used: 3; position: relative; display:grid; place-items:center; }
+  .stepper { display:flex; align-items:center; gap:8px; }
+  .stepper b { font-size: 18px; }
+  .sbtn { width:20px; height:20px; border-radius:50%; background: var(--yt-btn); display:grid; place-items:center; font-size:12px; }
+  .bars { display:flex; align-items:flex-end; gap:5px; height:46px; }
+  .bars i { flex:1; background: var(--red); border-radius: 3px 3px 1px 1px; }
+  .bars i.lim { background: rgba(255,0,51,.35); }
+  .chs div { display:flex; justify-content:space-between; padding:2px 0; }
+  .tbl div { display:grid; grid-template-columns: 34px 1fr 54px 26px; gap:6px; padding:3px 0; border-top:1px solid var(--sep); color: var(--yt-sub); }
+  .tbl div.hd { color: var(--yt-txt); font-weight: 500; border-top: 0; }
+  .pbtn { display:inline-block; height:18px; line-height:18px; padding:0 8px; border-radius:9px; background: var(--yt-btn); font-size:9px; margin-right:4px; }
+  .pbtn.w { background:#f1f1f1; color:#0f0f0f; } .pbtn.r { background:transparent; box-shadow: inset 0 0 0 1px #ff4e45; color:#ff4e45; }
+  .note { font-size: 9px; color: var(--yt-sub); font-style: italic; }
+
+  @media (max-width: 600px) { .demo { grid-template-columns: 1fr; } }
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="segring" viewBox="0 0 36 36"></symbol>
+</svg>
+
+<section class="sec">
+  <h2>1 · Counter animation (replaces the "Short counted" toast)</h2>
+  <p>Press <b>Watch a Short</b> to see both chips animate from one number to the next. They run on the same 5-Short limit, so you can watch them turn amber on the last Short and red at the limit. Screen readers still hear "Short counted, 2 left today"; only the visual toast goes away.</p>
+  <div class="yt">
+    <div class="demo">
+      <div class="variant A" id="vA">
+        <span class="k">OPTION A</span>
+        <h3>Odometer</h3>
+        <div class="stage">
+          <div class="rail"><div class="btn"><span class="ring" data-tone="ok"><i></i><span class="num"><span class="roll cur"><span class="in">0</span></span><small>/5</small></span></span></div><span class="lbl"><span class="in">5 left</span></span></div>
+          <span class="pill"><span class="ring" data-tone="ok"><i></i></span><span class="txt"><span class="roll cur"><span class="in">0</span></span>&nbsp;/ 5</span></span>
+        </div>
+        <div class="cap">The old number rolls up and out while the new one rolls in from below, like a scoreboard. At the same time the ring sweeps forward to its new length.</div>
+      </div>
+      <div class="variant B" id="vB">
+        <span class="k">OPTION B</span>
+        <h3>Tick and pulse</h3>
+        <div class="stage">
+          <div class="rail"><div class="btn"><span class="ring" data-tone="ok"><i></i><span class="num"><span class="roll cur"><span class="in">0</span></span><small>/5</small></span></span></div><span class="lbl"><span class="in">5 left</span></span></div>
+          <span class="pill"><span class="ring" data-tone="ok"><i></i></span><span class="txt"><span class="roll cur"><span class="in">0</span></span>&nbsp;/ 5</span></span>
+        </div>
+        <div class="cap">The chip gives one soft pulse and the ring sends out a quick halo. The old number shrinks away and the new one pops in.</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button type="button" id="plus">Watch a Short (+1)</button>
+      <button type="button" class="g" id="reset">Reset</button>
+      <label><input type="checkbox" id="rm"> Preview reduced motion</label>
+    </div>
+    <div class="sr" id="sr" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>2 · Settings page layouts</h2>
+  <p>Three structures dealt by the Impeccable roll, all in the existing YouTube-native look. Each one keeps every current feature: limit and rules, the 7-day chart, top channels, history table, and export/clear. The shared signature is the <b>quota ring as the limit control</b>: one segment per allowed Short, and + / − add or remove a segment. The numbers are sample data.</p>
+  <div class="cards">
+
+    <div class="card">
+      <span class="k">THE ROLL · LAYOUT 1</span>
+      <h3>Controls beside your activity</h3>
+      <div class="d">Two panes. The limit and rules sit in a fixed left column, so you can change them the moment the page opens. Today's numbers, the chart, channels and history scroll on the right.</div>
+      <div class="mock">
+        <div class="top"><span class="logo"></span>ShortFence <span class="sub" style="margin-left:auto">Stored only on this device</span></div>
+        <div style="display:grid;grid-template-columns:230px 1fr;gap:10px;padding:10px">
+          <div style="display:grid;gap:8px;align-content:start">
+            <div class="panel">
+              <div class="h">Daily limit</div>
+              <div class="stepper"><span class="sbtn">−</span><span class="ring seg" style="--s:56px;--t:5px;--v:60"><i style="mask:radial-gradient(closest-side,transparent calc(100% - 5px),#000 calc(100% - 4.5px)), repeating-conic-gradient(#000 0 70deg, transparent 70deg 72deg);mask-composite:intersect"></i><span class="num" style="font-size:18px">3<small>/5</small></span></span><span class="sbtn">+</span></div>
+              <div class="sub" style="margin-top:6px">3 watched today · resets 12:00 AM</div>
+            </div>
+            <div class="panel">
+              <div class="h">Rules</div>
+              <div class="row"><span class="t">Block scrolling between Shorts</span><span class="sw"></span></div>
+              <div class="row"><span class="t">Counter in YouTube's top bar</span><span class="sw on"></span></div>
+              <div class="row"><span class="t">Counts after</span><span class="fld">5s</span><span class="sub">or</span><span class="fld">30%</span></div>
+              <div class="row"><span class="t">Keep history for</span><span class="fld">90d</span></div>
+            </div>
+          </div>
+          <div style="display:grid;gap:8px;align-content:start">
+            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px">
+              <div class="panel"><div class="h">Last 7 days</div><div class="bars"><i style="height:60%"></i><i style="height:100%"></i><i style="height:40%"></i><i style="height:80%"></i><i style="height:100%"></i><i style="height:20%"></i><i class="lim" style="height:60%"></i></div></div>
+              <div class="panel chs"><div class="h">Top channels</div><div><span>@Rhiimze</span><span class="sub">9</span></div><div><span>@HhHh-n4h7i</span><span class="sub">6</span></div><div><span>@Milosworldus</span><span class="sub">4</span></div></div>
+            </div>
+            <div class="panel tbl"><div class="h">History</div><div class="hd"><span>Date</span><span>Title</span><span>Channel</span><span>Time</span></div><div><span>Dec 1</span><span>The funniest Filipino moments…</span><span>@Rhiimze</span><span>12s</span></div><div><span>Dec 1</span><span>Never judge someone by…</span><span>@HhHh-n4h7i</span><span>31s</span></div><div><span>Nov 30</span><span>Ranking the funniest…</span><span>@Milosworld…</span><span>44s</span></div></div>
+            <div><span class="pbtn">Export JSON</span><span class="pbtn">Export CSV</span><span class="pbtn r">Clear history</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="k">LAYOUT 2</span>
+      <h3>Tabs: Limit & rules · Activity · Data</h3>
+      <div class="d">YouTube-style tabs. The page opens on <b>Limit & rules</b>, with the ring control large and centered. Activity and Data each get their own tab, so none of them crowds the settings.</div>
+      <div class="mock">
+        <div class="top"><span class="logo"></span>ShortFence</div>
+        <div class="tabs"><span class="on">Limit & rules</span><span>Activity</span><span>Data & privacy</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:16px;padding:14px 14px 16px;align-items:start">
+          <div style="display:grid;justify-items:center;gap:8px;padding:8px 0">
+            <div class="stepper"><span class="sbtn">−</span><span class="ring" style="--s:92px;--t:7px;--v:60"><i style="mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6.5px)), repeating-conic-gradient(#000 0 70deg, transparent 70deg 72deg);mask-composite:intersect"></i><span class="num" style="font-size:28px">5<small style="font-size:10px">&nbsp;a day</small></span></span><span class="sbtn">+</span></div>
+            <div class="sub">3 of 5 watched today · resets 12:00 AM</div>
+          </div>
+          <div class="panel">
+            <div class="row"><span class="t">Block scrolling between Shorts</span><span class="sw"></span></div>
+            <div class="row"><span class="t">Counter in YouTube's top bar</span><span class="sw on"></span></div>
+            <div class="row"><span class="t">A Short counts after</span><span class="fld">5s</span><span class="sub">or</span><span class="fld">30%</span></div>
+            <div class="row"><span class="t">Keep history for</span><span class="fld">90d</span></div>
+            <div class="row"><span class="t">Debug logging</span><span class="sw"></span></div>
+          </div>
+        </div>
+        <div class="note" style="padding:0 14px 10px">Activity tab: chart + channels + history table. Data tab: export, clear, privacy note.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="k">LAYOUT 3</span>
+      <h3>Today first, everything below</h3>
+      <div class="d">One column. A wide "today" band at the top joins the ring, the limit stepper and the reset time. Below it are the rules as a YouTube settings list, then Activity, with History behind a "Show all" disclosure and Data at the end.</div>
+      <div class="mock">
+        <div class="top"><span class="logo"></span>ShortFence</div>
+        <div style="padding:12px;display:grid;gap:8px;max-width:520px;margin:0 auto">
+          <div class="panel" style="display:flex;align-items:center;gap:14px">
+            <span class="ring" style="--s:60px;--t:5px;--v:60"><i></i><span class="num" style="font-size:20px">3<small>/5</small></span></span>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">2 Shorts left today</div><div class="sub">Resets 12:00 AM · 1m 27s watched</div></div>
+            <div style="text-align:center"><div class="sub">Daily limit</div><div class="stepper"><span class="sbtn">−</span><b style="font-size:14px">5</b><span class="sbtn">+</span></div></div>
+          </div>
+          <div class="panel">
+            <div class="h">Rules</div>
+            <div class="row"><span class="t">Block scrolling between Shorts</span><span class="sw"></span></div>
+            <div class="row"><span class="t">Counter in YouTube's top bar</span><span class="sw on"></span></div>
+            <div class="row"><span class="t">A Short counts after</span><span class="fld">5s</span><span class="sub">or</span><span class="fld">30%</span></div>
+          </div>
+          <div class="panel" style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px"><div><div class="h">Last 7 days</div><div class="bars" style="height:34px"><i style="height:60%"></i><i style="height:100%"></i><i style="height:40%"></i><i style="height:80%"></i><i style="height:100%"></i><i style="height:20%"></i><i class="lim" style="height:60%"></i></div></div><div class="chs"><div class="h">Top channels</div><div><span>@Rhiimze</span><span class="sub">9</span></div><div><span>@HhHh-n4h7i</span><span class="sub">6</span></div></div></div>
+          <div class="panel" style="display:flex;justify-content:space-between;align-items:center"><span class="h" style="margin:0">History · 42 Shorts</span><span class="pbtn">Show all ▾</span></div>
+          <div><span class="pbtn">Export JSON</span><span class="pbtn">Export CSV</span><span class="pbtn r">Clear history</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  const LIMIT = 5;
+  let count = 0;
+  const reduced = () => document.getElementById("rm").checked;
+  function tone(c) { const r = LIMIT - c; return r <= 0 ? "out" : r === 1 ? "last" : "ok"; }
+  function swap(roll, text) {
+    const old = roll.querySelector(".in");
+    if (old) { old.className = "out"; old.addEventListener("animationend", () => old.remove(), { once: true }); setTimeout(() => old.remove(), 600); }
+    const s = document.createElement("span"); s.className = "in"; s.textContent = text; roll.append(s);
+  }
+  function retrigger(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function paint(v, animate) {
+    const pct = Math.min(100, count / LIMIT * 100);
+    v.querySelectorAll(".ring").forEach(r => { r.style.setProperty("--v", pct); r.dataset.tone = tone(count); if (animate) retrigger(r, "hit"); });
+    v.querySelectorAll(".roll").forEach(r => animate ? swap(r, String(count)) : (r.innerHTML = `<span class="in">${count}</span>`));
+    const lbl = v.querySelector(".lbl"); const left = LIMIT - count;
+    const lt = left <= 0 ? "Done" : `${left} left`;
+    animate ? swap(lbl, lt) : (lbl.innerHTML = `<span class="in">${lt}</span>`);
+    if (animate) v.querySelectorAll(".btn, .pill").forEach(b => retrigger(b, "hit"));
+  }
+  function all(animate) {
+    for (const id of ["vA", "vB"]) { const v = document.getElementById(id); v.classList.toggle("reduced", reduced()); paint(v, animate); }
+  }
+  document.getElementById("plus").onclick = () => {
+    if (count >= LIMIT) count = 0, all(false);
+    count++; all(true);
+    const left = LIMIT - count;
+    document.getElementById("sr").textContent = `Screen reader hears: "Short counted. ${left <= 0 ? "That was your last one today." : left + " left today."}"`;
+  };
+  document.getElementById("reset").onclick = () => { count = 0; all(false); document.getElementById("sr").textContent = ""; };
+  document.getElementById("rm").onchange = () => all(false);
+  all(false);
+</script>
+</body></html>

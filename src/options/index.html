@@ -4,117 +4,215 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>ShortFence Settings</title>
+    <title>ShortFence settings</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <main>
-      <header>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <svg class="logo" viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">
+          <rect x="2" y="2" width="44" height="44" rx="12" fill="#ff0033" />
+          <circle cx="24" cy="24" r="13.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4" />
+          <circle cx="24" cy="24" r="13.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="51 85" transform="rotate(-90 24 24)" />
+          <path d="M20.5 18.2v11.6l9.6-5.8z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" />
+        </svg>
         <h1 id="product-name">ShortFence</h1>
-        <p>Local settings, history, and exports. Nothing leaves your browser.</p>
-      </header>
-
-      <p id="error" class="error hidden"></p>
-
-      <section>
-        <h2>Today</h2>
-        <p id="today-summary">–</p>
-        <p id="reset-label" class="muted">–</p>
-      </section>
-
-      <section>
-        <h2>Settings</h2>
-        <form id="settings-form">
-          <label>
-            Daily Shorts limit
-            <input id="daily-limit" type="number" min="0" max="100" required />
-          </label>
-          <label>
-            Minimum active watch seconds
-            <input id="min-seconds" type="number" min="1" max="120" required />
-          </label>
-          <label>
-            Minimum watched percentage
-            <input id="min-percent" type="number" min="1" max="100" required />
-          </label>
-          <label>
-            History retention (days)
-            <input id="retention" type="number" min="1" max="3650" required />
-          </label>
-          <label class="checkbox">
-            <input id="nav-toggle" type="checkbox" switch />
-            Block scrolling to the next Short
-          </label>
-          <label class="checkbox">
-            <input id="pill-toggle" type="checkbox" switch />
-            Show counter in YouTube's top bar
-          </label>
-          <label class="checkbox">
-            <input id="debug-toggle" type="checkbox" switch />
-            Debug logging
-          </label>
-          <div class="actions">
-            <button type="submit">Save settings</button>
-            <button type="button" id="reset-settings" class="secondary">Reset settings</button>
-          </div>
-        </form>
-      </section>
-
-      <section>
-        <h2>Last 7 days</h2>
-        <div id="week-chart" class="week-chart" aria-label="Daily totals"></div>
-      </section>
-
-      <section>
-        <h2>Totals</h2>
-        <ul class="stats">
-          <li><span>Shorts in history</span><strong id="total-shorts">0</strong></li>
-          <li><span>Watch time</span><strong id="total-time">0s</strong></li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>Top channels</h2>
-        <ol id="top-channels"></ol>
-        <p id="channels-empty" class="muted hidden">No channel data yet.</p>
-      </section>
-
-      <section>
-        <h2>Recent Shorts</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Title</th>
-                <th>Channel</th>
-                <th>Duration</th>
-                <th>Watched</th>
-                <th>Done</th>
-              </tr>
-            </thead>
-            <tbody id="history-body"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section>
-        <h2>Data</h2>
-        <div class="actions">
-          <button type="button" id="export-json">Export JSON</button>
-          <button type="button" id="export-csv">Export CSV</button>
-          <button type="button" id="clear-history" class="danger">Clear history</button>
-        </div>
-      </section>
-
-      <section>
-        <h2>Privacy</h2>
-        <p class="muted">
-          ShortFence stores watch metadata only in <code>browser.storage.local</code>.
-          There is no account, analytics, backend, or network sync.
+        <p class="local-note">
+          <svg data-icon="lock" aria-hidden="true"></svg>
+          <span class="local-text">Stored only on this device</span>
         </p>
+      </div>
+      <div class="tabs-wrap">
+        <div class="tablist" focusgroup="tablist nomemory" aria-label="ShortFence settings">
+          <button type="button" id="tab-rules" aria-selected="true" focusgroupstart>Limit &amp; rules</button>
+          <button type="button" id="tab-activity" aria-selected="false">Activity</button>
+          <button type="button" id="tab-data" aria-selected="false">Data &amp; privacy</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <!-- Limit & rules -->
+      <section class="panel" id="panel-rules" role="tabpanel" aria-labelledby="tab-rules">
+        <div class="panel-body rules-layout">
+          <div class="limit">
+            <h2 class="visually-hidden">Daily limit</h2>
+            <div class="stepper">
+              <button type="button" class="round-btn" id="limit-down" aria-label="Lower daily limit by one">
+                <svg data-icon="remove" aria-hidden="true"></svg>
+              </button>
+              <div class="quota" id="quota">
+                <svg class="quota-ring" id="quota-ring" viewBox="0 0 200 200" aria-hidden="true"></svg>
+                <div class="quota-center">
+                  <label class="visually-hidden" for="daily-limit">Daily limit (Shorts per day)</label>
+                  <input id="daily-limit" name="dailyLimit" type="number" min="0" max="100" step="1" inputmode="numeric" />
+                  <span class="quota-unit" aria-hidden="true">a day</span>
+                </div>
+              </div>
+              <button type="button" class="round-btn" id="limit-up" aria-label="Raise daily limit by one">
+                <svg data-icon="add" aria-hidden="true"></svg>
+              </button>
+            </div>
+            <p class="today" id="today-line">–</p>
+            <p class="today-sub" id="reset-label">–</p>
+          </div>
+
+          <div class="rules">
+            <h2 class="section-title">Rules</h2>
+            <ul class="setting-list">
+              <li class="setting">
+                <div class="setting-text">
+                  <label for="nav-toggle">Block scrolling between Shorts</label>
+                  <p id="nav-desc">Stay on the Short you opened. Swiping or scrolling to the next one is stopped.</p>
+                </div>
+                <input id="nav-toggle" name="disableFeedNavigation" type="checkbox" switch aria-describedby="nav-desc" />
+              </li>
+              <li class="setting">
+                <div class="setting-text">
+                  <label for="pill-toggle">Counter in YouTube's top bar</label>
+                  <p id="pill-desc">Shows today's count next to the Create button on every YouTube page.</p>
+                </div>
+                <input id="pill-toggle" name="showMastheadCounter" type="checkbox" switch aria-describedby="pill-desc" />
+              </li>
+              <li class="setting">
+                <div class="setting-text">
+                  <span class="setting-label" id="count-label">When a Short counts</span>
+                  <p id="count-desc">A Short is counted once you've watched it for this many seconds or this share of its length, whichever comes first.</p>
+                </div>
+                <div class="pair" role="group" aria-labelledby="count-label" aria-describedby="count-desc">
+                  <label class="unit-field">
+                    <input id="min-seconds" name="minWatchSeconds" type="number" min="1" max="120" inputmode="numeric" aria-label="Seconds watched" />
+                    <span aria-hidden="true">sec</span>
+                  </label>
+                  <span class="or">or</span>
+                  <label class="unit-field">
+                    <input id="min-percent" name="minWatchPercentage" type="number" min="1" max="100" inputmode="numeric" aria-label="Percent watched" />
+                    <span aria-hidden="true">%</span>
+                  </label>
+                </div>
+              </li>
+              <li class="setting">
+                <div class="setting-text">
+                  <label for="retention">Keep history for</label>
+                  <p id="retention-desc">Older Shorts are deleted from this device automatically.</p>
+                </div>
+                <label class="unit-field">
+                  <input id="retention" name="historyRetentionDays" type="number" min="1" max="3650" inputmode="numeric" aria-describedby="retention-desc" />
+                  <span aria-hidden="true">days</span>
+                </label>
+              </li>
+              <li class="setting">
+                <div class="setting-text">
+                  <label for="debug-toggle">Debug logging</label>
+                  <p id="debug-desc">Writes details to the browser console. Only useful when reporting a problem.</p>
+                </div>
+                <input id="debug-toggle" name="debugLogging" type="checkbox" switch aria-describedby="debug-desc" />
+              </li>
+            </ul>
+            <div class="rules-foot">
+              <p class="save-status" id="save-status" role="status"></p>
+              <button type="button" class="pill-btn tonal" id="reset-settings">Reset to defaults</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Activity -->
+      <section class="panel" id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" hidden="until-found">
+        <div class="panel-body activity-layout">
+          <div class="totals" id="totals">–</div>
+
+          <div class="week">
+            <h2 class="section-title">Last 7 days</h2>
+            <ol class="week-chart" id="week-chart" aria-label="Shorts counted per day, last 7 days"></ol>
+          </div>
+
+          <div class="channels">
+            <h2 class="section-title">Top channels</h2>
+            <ol class="channel-list" id="top-channels"></ol>
+            <p class="empty" id="channels-empty" hidden>Channels appear here once you've watched a few Shorts.</p>
+          </div>
+
+          <div class="history">
+            <h2 class="section-title">History</h2>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="History of counted Shorts">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Short</th>
+                    <th scope="col">Channel</th>
+                    <th scope="col" class="num">Length</th>
+                    <th scope="col" class="num">Watched</th>
+                    <th scope="col" class="num">Finished</th>
+                  </tr>
+                </thead>
+                <tbody id="history-body"></tbody>
+              </table>
+            </div>
+            <p class="empty" id="history-empty" hidden>
+              Nothing counted yet. Watch a Short on YouTube and it shows up here once it counts.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Data & privacy -->
+      <section class="panel" id="panel-data" role="tabpanel" aria-labelledby="tab-data" hidden="until-found">
+        <div class="panel-body data-layout">
+          <div class="privacy">
+            <h2 class="section-title">Your data stays here</h2>
+            <p>
+              ShortFence keeps everything it records in this browser's extension storage: which Shorts
+              you watched, their titles and channels, and how long you watched. There's no account,
+              no server and no analytics, so nothing is ever sent anywhere.
+            </p>
+          </div>
+
+          <ul class="setting-list">
+            <li class="setting">
+              <div class="setting-text">
+                <span class="setting-label">Download your history</span>
+                <p>Every counted Short, as a JSON file for backups or a CSV file for spreadsheets.</p>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="pill-btn tonal" id="export-json">
+                  <svg data-icon="download" aria-hidden="true"></svg>
+                  JSON
+                </button>
+                <button type="button" class="pill-btn tonal" id="export-csv">
+                  <svg data-icon="download" aria-hidden="true"></svg>
+                  CSV
+                </button>
+              </div>
+            </li>
+            <li class="setting">
+              <div class="setting-text">
+                <span class="setting-label">Clear history</span>
+                <p>Deletes every recorded Short, including today's. Your settings stay as they are.</p>
+              </div>
+              <button type="button" class="pill-btn danger" id="clear-history" command="show-modal" commandfor="confirm-clear">
+                Clear history
+              </button>
+            </li>
+          </ul>
+        </div>
       </section>
     </main>
+
+    <dialog id="confirm-clear" aria-labelledby="confirm-title" aria-describedby="confirm-desc" closedby="any">
+      <h1 id="confirm-title">Clear all history?</h1>
+      <p id="confirm-desc">
+        This deletes every Short ShortFence has recorded on this device, including today's count. It can't be undone.
+      </p>
+      <form method="dialog" class="dialog-actions">
+        <button class="pill-btn tonal" value="cancel" autofocus>Cancel</button>
+        <button class="pill-btn danger-fill" value="clear">Clear history</button>
+      </form>
+    </dialog>
+
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

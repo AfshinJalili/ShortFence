@@ -1,1 +1,1 @@
-export { showCountModal as showToast, hideCountModal } from "./modals";
+export { announceCount } from "./modals";

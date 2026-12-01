@@ -9,7 +9,8 @@ import { formatResetTime } from "@shared/date";
 import { sendMessage } from "@shared/messages";
 import type { TodaySummary } from "@shared/types";
 import { createMenu, type Menu, type MenuEntry } from "./menu";
-import { createRing, ensureStyles, formatDuration, svgIcon, updateRing } from "./yt-theme";
+import { iconSvg } from "@shared/icons";
+import { createRing, ensureStyles, formatDuration, retrigger, setText, swapText, updateRing } from "./yt-theme";
 
 const RAIL_ID = "shortfence-rail";
 const PILL_WRAP_ID = "shortfence-pill-wrap";
@@ -19,12 +20,6 @@ const ACTION_BAR_SELECTORS = ["reel-action-bar-view-model", "#actions"].join(","
 
 // Give YouTube a moment to render its action bar before falling back.
 const FALLBACK_AFTER_MS = 2500;
-
-const ICON_BLOCK =
-  "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9A7.902 7.902 0 0 1 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1A7.902 7.902 0 0 1 20 12c0 4.42-3.58 8-8 8z";
-const ICON_TOPBAR = "M3 4h18v4H3V4zm0 6h18v10H3V10zm2 2v6h14v-6H5z";
-const ICON_SETTINGS =
-  "M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm9.3 4.1-1.9-1.1c.1-.3.1-.7.1-1s0-.7-.1-1l1.9-1.1c.2-.1.3-.4.2-.6l-1.8-3.1c-.1-.2-.4-.3-.6-.2l-2.2.9c-.5-.4-1.1-.7-1.7-1l-.3-2.3c0-.2-.2-.4-.5-.4h-3.6c-.2 0-.4.2-.5.4l-.3 2.3c-.6.3-1.2.6-1.7 1l-2.2-.9c-.2-.1-.5 0-.6.2L2.4 8.8c-.1.2 0 .5.2.6l1.9 1.1c-.1.3-.1.7-.1 1s0 .7.1 1l-1.9 1.1c-.2.1-.3.4-.2.6l1.8 3.1c.1.2.4.3.6.2l2.2-.9c.5.4 1.1.7 1.7 1l.3 2.3c0 .2.2.4.5.4h3.6c.2 0 .4-.2.5-.4l.3-2.3c.6-.3 1.2-.6 1.7-1l2.2.9c.2.1.5 0 .6-.2l1.8-3.1c.1-.2 0-.5-.2-.6z";
 
 type CounterState = Pick<
   TodaySummary,
@@ -46,14 +41,16 @@ export function startCounter(): void {
 }
 
 export function setCounterState(next: CounterState): void {
+  const before = state?.count;
   state = { ...state, ...next };
-  render();
+  render(before !== undefined && state.count > before);
 }
 
 export function patchCounterState(next: Partial<CounterState>): void {
   if (!state) return;
+  const before = state.count;
   state = { ...state, ...next };
-  render();
+  render(state.count > before);
 }
 
 export function setOnShorts(value: boolean): void {
@@ -87,10 +84,11 @@ function tick(): void {
   mountPill();
 }
 
-function render(): void {
+/** `counted`: the count just went up, so both chips animate to the new number. */
+function render(counted = false): void {
   tick();
-  if (rail) paintRail(rail.root);
-  if (pill) paintPill(pill.root);
+  if (rail) paintRail(rail.root, counted);
+  if (pill) paintPill(pill.root, counted);
   rail?.menu.refresh();
   pill?.menu.refresh();
 }
@@ -172,12 +170,18 @@ function buildRail(): { root: HTMLElement; menu: Menu } {
   return { root, menu };
 }
 
-function paintRail(root: HTMLElement): void {
+function paintRail(root: HTMLElement, animate = false): void {
   if (!state) return;
   const ring = root.querySelector<HTMLElement>(".sf-ring");
-  if (ring) updateRing(ring, state.count, state.limit);
-  const label = root.querySelector(".sf-rail-label");
-  if (label) label.textContent = state.remaining <= 0 ? "Done" : `${state.remaining} left`;
+  if (ring) updateRing(ring, state.count, state.limit, { animate });
+  const label = root.querySelector<HTMLElement>(".sf-rail-label");
+  const text = state.remaining <= 0 ? "Done" : `${state.remaining} left`;
+  if (label) {
+    if (animate) swapText(label, text);
+    else setText(label, text);
+  }
+  const btn = root.querySelector(".sf-rail-btn");
+  if (animate && btn) retrigger(btn, "sf-tick", "sf-pulse");
   root
     .querySelector(".sf-rail-btn")
     ?.setAttribute(
@@ -225,12 +229,25 @@ function buildPill(): { root: HTMLElement; menu: Menu } {
   return { root, menu };
 }
 
-function paintPill(root: HTMLElement): void {
+function paintPill(root: HTMLElement, animate = false): void {
   if (!state) return;
   const ring = root.querySelector<HTMLElement>(".sf-ring");
-  if (ring) updateRing(ring, state.count, state.limit, { showNumber: false });
-  const label = root.querySelector(".sf-pill-label");
-  if (label) label.textContent = `${state.count} / ${state.limit}`;
+  if (ring) updateRing(ring, state.count, state.limit, { showNumber: false, animate });
+  const label = root.querySelector<HTMLElement>(".sf-pill-label");
+  if (label) {
+    // The count gets its own element so only the number animates.
+    let num = label.querySelector<HTMLElement>(".sf-pill-count");
+    if (!num) {
+      num = document.createElement("span");
+      num.className = "sf-pill-count";
+      label.replaceChildren(num, document.createElement("span"));
+    }
+    if (animate) swapText(num, String(state.count));
+    else setText(num, String(state.count));
+    (label.lastElementChild as HTMLElement).textContent = ` / ${state.limit}`;
+  }
+  const btn = root.querySelector("#shortfence-pill");
+  if (animate && btn) retrigger(btn, "sf-tick", "sf-pulse");
   root
     .querySelector("#shortfence-pill")
     ?.setAttribute("aria-label", `ShortFence: ${state.count} of ${state.limit} Shorts today`);
@@ -284,7 +301,7 @@ function menuEntries(): MenuEntry[] {
     {
       kind: "check",
       text: "Block scrolling between Shorts",
-      icon: svgIcon(ICON_BLOCK),
+      icon: iconSvg("scrolling", "sf-ico"),
       checked: s.disableFeedNavigation,
       onChange: (v) => {
         state = state ? { ...state, disableFeedNavigation: v } : state;
@@ -294,7 +311,7 @@ function menuEntries(): MenuEntry[] {
     {
       kind: "check",
       text: "Counter in top bar",
-      icon: svgIcon(ICON_TOPBAR),
+      icon: iconSvg("topBar", "sf-ico"),
       checked: s.showMastheadCounter,
       onChange: (v) => {
         state = state ? { ...state, showMastheadCounter: v } : state;
@@ -305,7 +322,7 @@ function menuEntries(): MenuEntry[] {
       kind: "link",
       href: browser.runtime.getURL("options.html"),
       text: "Settings & history",
-      icon: svgIcon(ICON_SETTINGS),
+      icon: iconSvg("settings", "sf-ico"),
       newTab: true,
     },
   ];

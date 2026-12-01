@@ -2,6 +2,7 @@ import "@shared/browser-polyfill";
 import { PRODUCT_NAME } from "@shared/brand";
 import { formatResetTime } from "@shared/date";
 import { sendMessage } from "@shared/messages";
+import { hydrateIcons } from "@shared/icons";
 import { ensureSwitchSupport } from "@shared/switch-support";
 import type { Settings } from "@shared/types";
 
@@ -23,6 +24,7 @@ const limitInput = $<HTMLInputElement>("limit-input");
 const openOptions = $("open-options");
 
 if (productName) productName.textContent = PRODUCT_NAME;
+hydrateIcons();
 
 function showError(message: string): void {
   if (!errorEl) return;

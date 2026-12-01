@@ -5,7 +5,7 @@ import { logDebug, logError } from "@shared/logger";
 import type { Settings } from "@shared/types";
 import { findActiveShortsVideo } from "./active-video";
 import { createMetadataPoller, extractShortMetadata } from "./metadata";
-import { setBlockOverlayWatchTime, showCountModal } from "./modals";
+import { announceCount, setBlockOverlayWatchTime } from "./modals";
 import { patchCounterState, setCounterState, setOnShorts, startCounter } from "./counter";
 import { createNoScrollGuard } from "./no-scroll";
 import { hideOverlay, showOverlay } from "./overlay";
@@ -66,11 +66,10 @@ const tracker = new WatchTracker(settings, {
           return;
         }
         syncQuotaExhausted(result.remaining <= 0);
-        showCountModal({
+        announceCount({
           count: result.count,
           limit: result.limit,
           remaining: result.remaining,
-          justCounted: true,
         });
         if (settings.disableFeedNavigation) {
           pinnedVideoId = videoId;
@@ -259,13 +258,6 @@ async function handleShortsRoute(route: RouteState): Promise<void> {
         durationSeconds: null,
         metadata: extractShortMetadata(findActiveShortsVideo(tracker.getBoundVideo())),
       }).catch(() => undefined);
-    } else {
-      showCountModal({
-        count: access.count,
-        limit: access.limit,
-        remaining: access.remaining,
-        justCounted: false,
-      });
     }
     if (!sessionStillActive(videoId, generation)) return;
     scheduleBind();
