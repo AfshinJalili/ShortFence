@@ -24,6 +24,7 @@ export type Settings = {
   minWatchSeconds: number;
   minWatchPercentage: number;
   disableFeedNavigation: boolean;
+  showMastheadCounter: boolean;
   historyRetentionDays: number;
   debugLogging: boolean;
 };
@@ -42,6 +43,8 @@ export type TodaySummary = {
   exhausted: boolean;
   nextResetAt: string;
   disableFeedNavigation: boolean;
+  showMastheadCounter: boolean;
+  watchedSecondsToday: number;
   recent: ShortView[];
 };
 

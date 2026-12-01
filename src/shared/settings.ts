@@ -6,6 +6,7 @@ export const DEFAULT_SETTINGS: Settings = {
   minWatchSeconds: 5,
   minWatchPercentage: 30,
   disableFeedNavigation: false,
+  showMastheadCounter: true,
   historyRetentionDays: DEFAULT_HISTORY_RETENTION_DAYS,
   debugLogging: false,
 };
@@ -40,6 +41,9 @@ export function normalizeSettings(input: unknown): Settings {
     minWatchPercentage,
     disableFeedNavigation: Boolean(
       src.disableFeedNavigation ?? DEFAULT_SETTINGS.disableFeedNavigation,
+    ),
+    showMastheadCounter: Boolean(
+      src.showMastheadCounter ?? DEFAULT_SETTINGS.showMastheadCounter,
     ),
     historyRetentionDays,
     debugLogging: Boolean(src.debugLogging ?? DEFAULT_SETTINGS.debugLogging),

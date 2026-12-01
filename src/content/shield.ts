@@ -9,7 +9,7 @@ export function showEarlyShield(): void {
   el.id = SHIELD_ID;
   el.setAttribute("aria-hidden", "true");
   el.style.cssText =
-    "position:fixed;inset:0;z-index:2147483645;background:Canvas;opacity:0.92;";
+    "position:fixed;inset:0;z-index:2147483645;background:var(--yt-spec-base-background, #0f0f0f);opacity:0.96;";
   (document.documentElement || document).appendChild(el);
   pauseAllVideos();
 }

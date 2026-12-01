@@ -5,7 +5,8 @@ import { logDebug, logError } from "@shared/logger";
 import type { Settings } from "@shared/types";
 import { findActiveShortsVideo } from "./active-video";
 import { createMetadataPoller, extractShortMetadata } from "./metadata";
-import { showCountModal } from "./modals";
+import { setBlockOverlayWatchTime, showCountModal } from "./modals";
+import { patchCounterState, setCounterState, setOnShorts, startCounter } from "./counter";
 import { createNoScrollGuard } from "./no-scroll";
 import { hideOverlay, showOverlay } from "./overlay";
 import { createRouteWatcher, readRoute, type RouteState } from "./route";
@@ -54,6 +55,12 @@ const tracker = new WatchTracker(settings, {
           if (result.remaining <= 0) syncQuotaExhausted(true);
           return;
         }
+        patchCounterState({
+          count: result.count,
+          limit: result.limit,
+          remaining: result.remaining,
+          nextResetAt: result.nextResetAt,
+        });
         if (result.blocked) {
           enterBlocked(result.count, result.limit, result.nextResetAt);
           return;
@@ -124,12 +131,18 @@ function enterBlocked(
   pauseAllVideos();
   hideEarlyShield();
   showOverlay({ count, limit, nextResetAt, reason });
+  if (reason === "limit") {
+    void sendMessage({ type: "GET_TODAY_SUMMARY" })
+      .then((summary) => setBlockOverlayWatchTime(summary.watchedSecondsToday))
+      .catch(() => undefined);
+  }
   tracker.unbind();
   unbindPauseListeners();
 }
 
 function leaveShorts(): void {
   routeGeneration += 1;
+  setOnShorts(false);
   blocked = false;
   activeVideoId = null;
   pinnedVideoId = null;
@@ -162,6 +175,7 @@ async function refreshSettings(): Promise<void> {
 async function refreshQuotaDiscovery(): Promise<void> {
   try {
     const summary = await sendMessage({ type: "GET_TODAY_SUMMARY" });
+    setCounterState(summary);
     syncQuotaExhausted(summary.exhausted || summary.remaining <= 0);
   } catch (error) {
     logError("quota discovery refresh failed", error);
@@ -197,6 +211,7 @@ async function handleShortsRoute(route: RouteState): Promise<void> {
 
   const generation = ++routeGeneration;
   const videoId = route.videoId;
+  setOnShorts(true);
   activeVideoId = videoId;
   userPaused = false;
   resumeOnce = true;
@@ -214,6 +229,13 @@ async function handleShortsRoute(route: RouteState): Promise<void> {
 
     settings.disableFeedNavigation = access.disableFeedNavigation;
     tracker.updateSettings(settings);
+    patchCounterState({
+      count: access.count,
+      limit: access.limit,
+      remaining: access.remaining,
+      nextResetAt: access.nextResetAt,
+      disableFeedNavigation: access.disableFeedNavigation,
+    });
 
     if (!access.allowed && access.reason === "limit_reached") {
       enterBlocked(access.count, access.limit, access.nextResetAt);
@@ -354,6 +376,7 @@ function bindStorageListener(): void {
 
 async function boot(): Promise<void> {
   armGuards();
+  startCounter();
   bindStorageListener();
   await refreshSettings();
   await refreshQuotaDiscovery();

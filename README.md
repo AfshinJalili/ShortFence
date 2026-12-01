@@ -22,12 +22,22 @@ Not collected: comments, cookies, account data, recommendations feed, transcript
   - Firefox/Zen: MV3 `background.scripts` (event page) → `dist/`
   - Chrome: MV3 `background.service_worker` → `dist-chrome/`
 - **Content script (`document_start` on youtube.com):** SPA route detection, active `<video>` selection, watch accumulation, early shield, blocking overlay, optional no-scroll guard
+  - YouTube-native UI (`counter.ts`, `modals.ts`, `yt-theme.ts`): quota ring above the Like button (floating fallback if the action rail isn't found), optional top-bar pill, dropdown menu, bottom-left snackbar, limit-reached screen. Colors come from YouTube's own CSS variables.
 - **Popup / options pages:** status, settings, history, JSON/CSV export
 - **Shared modules:** date/quota/settings/storage/message types — unit tested without YouTube
 
 A tiny `browser` polyfill aliases `chrome.*` so one codebase runs on both engines. Message handlers use `sendResponse` + `return true` for Chrome compatibility.
 
 Timezone note: daily keys use the local calendar date (`YYYY-MM-DD` via `getFullYear/getMonth/getDate`). After a timezone change, a new local date may start earlier/later than expected; existing records remain intact and are not rewritten.
+
+## Icons
+
+The icon source is `public/icons/icon.svg` (48px+) and `public/icons/icon-small.svg` (16/32px). Regenerate the PNGs with:
+
+```bash
+for s in 48 96 128; do rsvg-convert -w $s -h $s public/icons/icon.svg -o public/icons/icon-$s.png; done
+for s in 16 32; do rsvg-convert -w $s -h $s public/icons/icon-small.svg -o public/icons/icon-$s.png; done
+```
 
 ## Requirements
 
@@ -136,7 +146,7 @@ Verified in web-ext Zen soak (2026-08-12) unless noted:
 - [ ] In-app navigation to another Short detected
 - [ ] Merely appearing does not count
 - [ ] 5th qualifying Short remains playable
-- [ ] Overlay home + history links work
+- [ ] Limit screen "Watch something longer" / "Back to Home" buttons work
 - [ ] Leaving `/shorts/` removes overlay/guards
 - [ ] No-scroll blocks feed navigation
 - [ ] No-scroll still allows typing / nested panel scroll

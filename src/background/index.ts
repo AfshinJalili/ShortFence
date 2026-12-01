@@ -38,6 +38,8 @@ function handleMessage(message: unknown): Promise<unknown> {
           exhausted: result.remaining <= 0 && result.limit >= 0,
           nextResetAt: result.nextResetAt,
           disableFeedNavigation: result.disableFeedNavigation,
+          showMastheadCounter: true,
+          watchedSecondsToday: 0,
           recent: [],
         });
         return result;

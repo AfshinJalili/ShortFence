@@ -175,6 +175,11 @@ export function buildTodaySummary(state: StoredState, now = new Date()): TodaySu
       0,
     ).toISOString(),
     disableFeedNavigation: state.settings.disableFeedNavigation,
+    showMastheadCounter: state.settings.showMastheadCounter,
+    watchedSecondsToday: recent.reduce(
+      (sum, view) => sum + (Number.isFinite(view.totalWatchedSeconds) ? view.totalWatchedSeconds : 0),
+      0,
+    ),
     recent: recent.slice(0, 5),
   };
 }

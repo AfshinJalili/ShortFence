@@ -14,6 +14,7 @@ const minSeconds = document.getElementById("min-seconds") as HTMLInputElement | 
 const minPercent = document.getElementById("min-percent") as HTMLInputElement | null;
 const retention = document.getElementById("retention") as HTMLInputElement | null;
 const navToggle = document.getElementById("nav-toggle") as HTMLInputElement | null;
+const pillToggle = document.getElementById("pill-toggle") as HTMLInputElement | null;
 const debugToggle = document.getElementById("debug-toggle") as HTMLInputElement | null;
 const weekChart = document.getElementById("week-chart");
 const totalShorts = document.getElementById("total-shorts");
@@ -48,6 +49,7 @@ function fillSettings(settings: Settings): void {
   if (minPercent) minPercent.value = String(settings.minWatchPercentage);
   if (retention) retention.value = String(settings.historyRetentionDays);
   if (navToggle) navToggle.checked = settings.disableFeedNavigation;
+  if (pillToggle) pillToggle.checked = settings.showMastheadCounter;
   if (debugToggle) debugToggle.checked = settings.debugLogging;
 }
 
@@ -147,6 +149,7 @@ form?.addEventListener("submit", (event) => {
           minWatchPercentage: Number(minPercent?.value),
           historyRetentionDays: Number(retention?.value),
           disableFeedNavigation: Boolean(navToggle?.checked),
+          showMastheadCounter: Boolean(pillToggle?.checked),
           debugLogging: Boolean(debugToggle?.checked),
         },
       });
