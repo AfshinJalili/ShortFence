@@ -1,41 +1,40 @@
+@property --value {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root {
-  color-scheme: dark light;
-  --bg: #282828;
-  --text: #f1f1f1;
-  --text-2: #aaa;
-  --hover: rgba(255, 255, 255, 0.1);
-  --sep: rgba(255, 255, 255, 0.1);
-  --track: rgba(255, 255, 255, 0.2);
-  --blue: #3ea6ff;
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #282828);
+  --text: light-dark(#0f0f0f, #f1f1f1);
+  --text-2: light-dark(#606060, #aaaaaa);
+  --hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+  --sep: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+  --track: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.2));
+  --blue: light-dark(#065fd4, #3ea6ff);
   --red: #ff0033;
   --amber: #ffb020;
+  accent-color: var(--blue);
   font-family: "Roboto", "YouTube Sans", Arial, sans-serif;
   font-size: 14px;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #ffffff;
-    --text: #0f0f0f;
-    --text-2: #606060;
-    --hover: rgba(0, 0, 0, 0.05);
-    --sep: rgba(0, 0, 0, 0.1);
-    --track: rgba(0, 0, 0, 0.12);
-    --blue: #065fd4;
-  }
+* {
+  box-sizing: border-box;
 }
-
-* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  width: 320px;
+  inline-size: 320px;
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
 
-main { padding: 8px 0; }
+main {
+  padding-block: 8px;
+}
 
 .hd {
   display: flex;
@@ -53,78 +52,164 @@ main { padding: 8px 0; }
   padding: 12px 16px 14px;
 }
 
+/* ---- quota ring: native <progress> painted as a ring ---- */
 .ring {
-  position: relative;
-  width: 64px;
-  height: 64px;
+  --size: 64px;
+  --thickness: 4px;
   display: inline-grid;
   place-items: center;
+  inline-size: var(--size);
+  block-size: var(--size);
   flex: none;
 }
-.ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-.ring circle { fill: none; stroke-width: 2.6; }
-.ring .track { stroke: var(--track); }
-.ring .arc { stroke: var(--text); stroke-linecap: round; transition: stroke-dasharray 0.3s ease; }
-.ring[data-tone="last"] .arc { stroke: var(--amber); }
-.ring[data-tone="out"] .arc { stroke: var(--red); }
-.ring[data-tone="out"] .num b { color: var(--red); }
-.num { position: relative; display: flex; align-items: baseline; line-height: 1; }
-.num b { font-size: 22px; font-weight: 700; }
-.num small { font-size: 12px; font-weight: 500; color: var(--text-2); margin-left: 1px; }
 
-.title { font-size: 18px; font-weight: 500; line-height: 24px; }
-.sub { color: var(--text-2); font-size: 12px; line-height: 18px; margin-top: 2px; }
+.ring > progress {
+  --fill: var(--text);
+  grid-area: 1 / 1;
+  appearance: none;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  border-radius: 50%;
+  border: var(--thickness) solid transparent;
+  background: conic-gradient(var(--fill) calc(var(--value) * 1%), var(--track) 0);
+  background-origin: border-box;
+  background-clip: border-area;
+  transition: --value 0s ease-in-out;
 
-hr { border: 0; border-top: 1px solid var(--sep); margin: 8px 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    transition-duration: 0.4s;
+  }
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    --fill: CanvasText;
+    --track: Canvas;
+  }
+}
+
+.ring > progress::-webkit-progress-bar {
+  display: none;
+  background: none;
+}
+.ring > progress::-webkit-progress-value {
+  display: none;
+  background: none;
+}
+.ring > progress::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+.ring > progress[data-tone="last"] {
+  --fill: var(--amber);
+}
+.ring > progress[data-tone="out"] {
+  --fill: var(--red);
+}
+
+@supports not (background-clip: border-area) {
+  .ring > progress {
+    border: 0;
+    mask-image: radial-gradient(
+      closest-side,
+      transparent calc(100% - var(--thickness)),
+      #000 calc(100% - var(--thickness) + 0.5px)
+    );
+  }
+}
+
+.num {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: baseline;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.num b {
+  font-size: 22px;
+  font-weight: 700;
+}
+.num small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+  margin-inline-start: 1px;
+}
+.ring:has(> progress[data-tone="out"]) .num b {
+  color: var(--red);
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+}
+.sub {
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 18px;
+  margin-block-start: 2px;
+}
+
+hr {
+  border: 0;
+  border-block-start: 1px solid var(--sep);
+  margin: 8px 0;
+}
 
 .item {
   display: flex;
   align-items: center;
   gap: 16px;
-  width: 100%;
-  min-height: 40px;
-  padding: 0 16px;
+  inline-size: 100%;
+  min-block-size: 40px;
+  padding-inline: 16px;
   border: 0;
   background: none;
   color: var(--text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
-.item:hover { background: var(--hover); }
-.item .text { flex: 1; min-width: 0; }
-.ico { width: 24px; height: 24px; fill: currentColor; flex: none; }
+.item:hover {
+  background: var(--hover);
+}
+.item .text {
+  flex: 1;
+  min-inline-size: 0;
+}
+.ico {
+  inline-size: 24px;
+  block-size: 24px;
+  fill: currentColor;
+  flex: none;
+}
 
-.switch {
-  appearance: none;
-  position: relative;
-  width: 36px;
-  height: 14px;
+/* Native switch (polyfilled where unsupported, see main.ts). */
+input[type="checkbox"][switch] {
+  accent-color: var(--blue);
   margin: 0;
-  border-radius: 7px;
-  background: var(--track);
   cursor: pointer;
   flex: none;
 }
-.switch::after {
-  content: "";
-  position: absolute;
-  top: -3px;
-  left: -2px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #ccc;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  transition: left 0.15s, background-color 0.15s;
+
+/* Hide switches briefly until native support or the polyfill is confirmed,
+   to avoid a flash of plain checkboxes. */
+@keyframes hide-briefly {
+  0%,
+  100% {
+    visibility: hidden;
+  }
 }
-.switch:checked { background: color-mix(in srgb, var(--blue) 50%, transparent); }
-.switch:checked::after { left: 18px; background: var(--blue); }
+:root:not([data-switch-ready]) input[switch] {
+  animation: hide-briefly 2s;
+}
 
 .num-input {
-  width: 56px;
-  height: 32px;
-  padding: 0 8px;
+  inline-size: 56px;
+  block-size: 32px;
+  padding-inline: 8px;
   border: 1px solid var(--sep);
   border-radius: 8px;
   background: transparent;
@@ -133,17 +218,21 @@ hr { border: 0; border-top: 1px solid var(--sep); margin: 8px 0; }
   text-align: center;
 }
 
-.switch:focus-visible,
-.num-input:focus-visible,
-.item:focus-visible,
-.row:focus-visible {
-  outline: 2px solid var(--blue);
+:is(input, .item, .row):focus-visible {
+  outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 
-.h { padding: 4px 16px; font-weight: 500; }
+.h {
+  padding: 4px 16px;
+  font-weight: 500;
+}
 
-ul { list-style: none; margin: 0; padding: 0; }
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 
 .row {
   display: flex;
@@ -152,10 +241,32 @@ ul { list-style: none; margin: 0; padding: 0; }
   color: var(--text);
   text-decoration: none;
 }
-.row:hover { background: var(--hover); }
-.row .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row .c { color: var(--text-2); font-size: 12px; line-height: 18px; }
+.row:hover {
+  background: var(--hover);
+}
+.row .t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row .c {
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 18px;
+}
 
-.empty { margin: 0; padding: 2px 16px 6px; color: var(--text-2); font-size: 13px; }
-.error { margin: 0; padding: 4px 16px; color: var(--red); font-size: 13px; }
-.hidden { display: none; }
+.empty {
+  margin: 0;
+  padding: 2px 16px 6px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.error {
+  margin: 0;
+  padding: 4px 16px;
+  color: var(--red);
+  font-size: 13px;
+}
+.hidden {
+  display: none;
+}

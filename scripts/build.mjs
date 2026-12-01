@@ -138,6 +138,15 @@ async function buildPages() {
   rmSync(resolve(outDir, "src"), { recursive: true, force: true });
 }
 
+// input-switch-polyfill fetches its stylesheet from next to its own module
+// (import.meta.resolve), so ship the CSS beside the bundled chunk.
+function copySwitchPolyfillCss() {
+  const from = resolve(root, "node_modules/input-switch-polyfill/input-switch-polyfill.css");
+  if (!existsSync(from)) throw new Error("input-switch-polyfill is not installed");
+  mkdirSync(resolve(outDir, "assets"), { recursive: true });
+  copyFileSync(from, resolve(outDir, "assets/input-switch-polyfill.css"));
+}
+
 function syncChromeDist() {
   rmSync(chromeOutDir, { recursive: true, force: true });
   cpSync(outDir, chromeOutDir, { recursive: true });
@@ -152,6 +161,7 @@ async function runOnce() {
   await buildScript("src/background/index.ts", "background.js");
   await buildScript("src/content/index.ts", "content.js");
   await buildPages();
+  copySwitchPolyfillCss();
   syncChromeDist();
   console.log("ShortFence build complete -> dist/ (Firefox) + dist-chrome/ (Chrome)");
 }

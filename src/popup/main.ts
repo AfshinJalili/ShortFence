@@ -2,14 +2,14 @@ import "@shared/browser-polyfill";
 import { PRODUCT_NAME } from "@shared/brand";
 import { formatResetTime } from "@shared/date";
 import { sendMessage } from "@shared/messages";
+import { ensureSwitchSupport } from "@shared/switch-support";
 import type { Settings } from "@shared/types";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T | null;
 
 const productName = $("product-name");
-const ring = $("ring");
-const ringArc = document.getElementById("ring-arc");
+const ring = $<HTMLProgressElement>("ring");
 const countEl = $("count");
 const limitEl = $("limit");
 const remainingLabel = $("remaining-label");
@@ -44,10 +44,16 @@ async function load(): Promise<void> {
     const { count, limit, remaining } = summary;
     if (countEl) countEl.textContent = String(count);
     if (limitEl) limitEl.textContent = `/${limit}`;
-    if (ring) ring.dataset.tone = remaining <= 0 ? "out" : remaining === 1 ? "last" : "ok";
-    const pct = limit <= 0 ? 100 : Math.min(100, (count / limit) * 100);
-    ringArc?.setAttribute("stroke-dasharray", `${pct} 100`);
-    ringArc?.setAttribute("stroke-opacity", pct === 0 ? "0" : "1");
+    if (ring) {
+      // <progress> needs max > 0; a limit of 0 reads as "full".
+      const max = Math.max(1, limit);
+      const value = limit <= 0 ? 1 : Math.min(count, max);
+      ring.max = max;
+      ring.value = value;
+      ring.dataset.tone = remaining <= 0 ? "out" : remaining === 1 ? "last" : "ok";
+      ring.style.setProperty("--value", String((value / max) * 100));
+      ring.setAttribute("aria-valuetext", `${count} of ${limit} Shorts watched today`);
+    }
     if (remainingLabel) {
       remainingLabel.textContent =
         remaining <= 0
@@ -116,4 +122,5 @@ openOptions?.addEventListener("click", () => {
   window.close();
 });
 
+void ensureSwitchSupport();
 void load();

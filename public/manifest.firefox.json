@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
   "name": "ShortFence",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Limit and track YouTube Shorts locally. Private by default.",
   "browser_specific_settings": {
     "gecko": {
       "id": "shortfence@local.dev",
-      "strict_min_version": "121.0",
+      "strict_min_version": "147.0",
       "data_collection_permissions": {
         "required": [
           "none"

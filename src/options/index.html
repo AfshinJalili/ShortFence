@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>ShortFence Settings</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
@@ -41,15 +42,15 @@
             <input id="retention" type="number" min="1" max="3650" required />
           </label>
           <label class="checkbox">
-            <input id="nav-toggle" type="checkbox" />
+            <input id="nav-toggle" type="checkbox" switch />
             Block scrolling to the next Short
           </label>
           <label class="checkbox">
-            <input id="pill-toggle" type="checkbox" />
+            <input id="pill-toggle" type="checkbox" switch />
             Show counter in YouTube's top bar
           </label>
           <label class="checkbox">
-            <input id="debug-toggle" type="checkbox" />
+            <input id="debug-toggle" type="checkbox" switch />
             Debug logging
           </label>
           <div class="actions">

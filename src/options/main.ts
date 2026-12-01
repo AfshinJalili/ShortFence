@@ -3,6 +3,7 @@ import { PRODUCT_NAME } from "@shared/brand";
 import { formatResetTime } from "@shared/date";
 import { sendMessage } from "@shared/messages";
 import type { HistoryStats, Settings } from "@shared/types";
+import { ensureSwitchSupport } from "@shared/switch-support";
 
 const productName = document.getElementById("product-name");
 const errorEl = document.getElementById("error");
@@ -207,3 +208,5 @@ document.getElementById("export-csv")?.addEventListener("click", () => {
 });
 
 void load();
+
+void ensureSwitchSupport();

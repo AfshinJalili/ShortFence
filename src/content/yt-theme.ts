@@ -1,10 +1,9 @@
 // Shared YouTube-native styling for everything ShortFence draws inside youtube.com.
-// Colors come from YouTube's own CSS variables so light/dark themes just work;
-// the fallbacks match YouTube's dark theme.
+// Colors come from YouTube's own CSS variables so its light/dark themes just
+// work; the fallbacks match YouTube's dark theme. Overlays use the platform's
+// top layer (popover / <dialog>) instead of z-index wars with YouTube.
 
 const STYLE_ID = "shortfence-yt-styles";
-
-export const SVG_NS = "http://www.w3.org/2000/svg";
 
 export type QuotaTone = "ok" | "last" | "out";
 
@@ -15,15 +14,21 @@ export function quotaTone(count: number, limit: number): QuotaTone {
   return "ok";
 }
 
-const CSS = `
+const STYLES = `
+@property --sf-value {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .sf-yt {
   --sf-text: var(--yt-spec-text-primary, #f1f1f1);
   --sf-text-2: var(--yt-spec-text-secondary, #aaa);
   --sf-base: var(--yt-spec-base-background, #0f0f0f);
   --sf-menu: var(--yt-spec-menu-background, #282828);
-  --sf-hover: var(--yt-spec-10-percent-layer, rgba(255,255,255,.1));
-  --sf-btn: var(--yt-spec-badge-chip-background, rgba(255,255,255,.1));
-  --sf-sep: var(--yt-spec-10-percent-layer, rgba(255,255,255,.1));
+  --sf-hover: var(--yt-spec-10-percent-layer, rgb(255 255 255 / .1));
+  --sf-btn: var(--yt-spec-badge-chip-background, rgb(255 255 255 / .1));
+  --sf-sep: var(--yt-spec-10-percent-layer, rgb(255 255 255 / .1));
   --sf-red: #ff0033;
   --sf-amber: #ffb020;
   --sf-blue: var(--yt-spec-call-to-action, #3ea6ff);
@@ -31,160 +36,376 @@ const CSS = `
   color: var(--sf-text);
   -webkit-font-smoothing: antialiased;
   box-sizing: border-box;
-}
-.sf-yt *, .sf-yt *::before, .sf-yt *::after { box-sizing: border-box; }
 
-/* ---- quota ring ---- */
-.sf-ring { position: relative; display: inline-grid; place-items: center; }
-.sf-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.sf-ring .sf-track { fill: none; stroke: currentColor; opacity: .22; }
-.sf-ring .sf-arc { fill: none; stroke: currentColor; stroke-linecap: round; transition: stroke-dasharray .3s ease; }
-.sf-ring[data-tone="last"] .sf-arc { stroke: var(--sf-amber); }
-.sf-ring[data-tone="out"] .sf-arc { stroke: var(--sf-red); }
-.sf-ring .sf-num { position: relative; display: flex; align-items: baseline; line-height: 1; font-weight: 700; letter-spacing: -.02em; }
-.sf-ring .sf-num small { font-size: .62em; font-weight: 500; opacity: .75; margin-left: 1px; }
-.sf-ring[data-tone="out"] .sf-num b { color: var(--sf-red); }
+  & *, & *::before, & *::after { box-sizing: border-box; }
+}
+
+/* ---- quota ring: a native <progress> painted as a ring ---- */
+.sf-ring {
+  --sf-ring-size: 40px;
+  --sf-ring-thickness: 3px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--sf-ring-size);
+  block-size: var(--sf-ring-size);
+  flex: none;
+  font-size: calc(var(--sf-ring-size) * .4);
+}
+.sf-ring > progress {
+  --sf-fill: currentColor;
+  --sf-track: color-mix(in srgb, currentColor 22%, transparent);
+  grid-area: 1 / 1;
+  appearance: none;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  border-radius: 50%;
+  border: var(--sf-ring-thickness) solid transparent;
+  background: conic-gradient(var(--sf-fill) calc(var(--sf-value) * 1%), var(--sf-track) 0);
+  background-origin: border-box;
+  background-clip: border-area;
+  transition: --sf-value 0s ease-in-out;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-duration: .4s;
+  }
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    --sf-fill: CanvasText;
+    --sf-track: Canvas;
+  }
+}
+/* Hide the native bar parts (separate rules: an unknown pseudo-element would
+   invalidate a combined selector list). */
+.sf-ring > progress::-webkit-progress-bar { display: none; background: none; }
+.sf-ring > progress::-webkit-progress-value { display: none; background: none; }
+.sf-ring > progress::-moz-progress-bar { display: none; background: none; }
+.sf-ring > progress[data-tone="last"] { --sf-fill: var(--sf-amber); }
+.sf-ring > progress[data-tone="out"] { --sf-fill: var(--sf-red); }
+/* Firefox has no border-area clipping yet: hollow the disc out with a mask. */
+@supports not (background-clip: border-area) {
+  .sf-ring > progress {
+    border: 0;
+    mask-image: radial-gradient(
+      closest-side,
+      transparent calc(100% - var(--sf-ring-thickness)),
+      #000 calc(100% - var(--sf-ring-thickness) + .5px)
+    );
+  }
+}
+.sf-ring > .sf-num {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: baseline;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+
+  & small { font-size: .62em; font-weight: 500; opacity: .75; margin-inline-start: 1px; }
+}
+.sf-ring:has(> progress[data-tone="out"]) > .sf-num b { color: var(--sf-red); }
 
 /* ---- Shorts action rail button (sits above Like) ---- */
 #shortfence-rail {
-  display: flex; flex-direction: column; align-items: center;
-  margin: 0 0 16px; pointer-events: auto;
-}
-#shortfence-rail.sf-floating {
-  position: fixed; right: 24px; bottom: 96px; z-index: 2147483000; margin: 0;
-}
-#shortfence-rail .sf-rail-btn {
-  appearance: none; border: 0; padding: 0; cursor: pointer;
-  width: 48px; height: 48px; border-radius: 50%;
-  background: var(--sf-btn); color: var(--sf-text);
-  display: grid; place-items: center;
-  transition: background-color .1s;
-}
-#shortfence-rail .sf-rail-btn:hover { background: var(--sf-hover); filter: brightness(1.25); }
-#shortfence-rail .sf-rail-btn:focus-visible { outline: 2px solid var(--sf-blue); outline-offset: 2px; }
-#shortfence-rail .sf-ring { width: 40px; height: 40px; font-size: 16px; }
-#shortfence-rail .sf-ring svg circle { stroke-width: 2.6; }
-#shortfence-rail .sf-rail-label {
-  margin-top: 4px; font-size: 12px; line-height: 18px; font-weight: 400;
-  color: var(--sf-text); text-align: center; white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block-end: 16px;
+  pointer-events: auto;
+
+  &.sf-floating {
+    position: fixed;
+    inset-inline-end: 24px;
+    inset-block-end: 96px;
+    z-index: 2147483000;
+    margin: 0;
+  }
+  & .sf-rail-btn {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 50%;
+    background: var(--sf-btn);
+    color: var(--sf-text);
+    display: grid;
+    place-items: center;
+    transition: background-color .1s;
+  }
+  & .sf-rail-btn:hover { background: var(--sf-hover); }
+  & .sf-rail-btn[aria-expanded="true"] { background: var(--sf-hover); }
+  & .sf-ring { --sf-ring-size: 40px; --sf-ring-thickness: 2.5px; font-size: 16px; }
+  & .sf-rail-label {
+    margin-block-start: 4px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--sf-text);
+    text-align: center;
+    white-space: nowrap;
+  }
 }
 
 /* ---- masthead pill (next to Create) ---- */
+#shortfence-pill-wrap { display: inline-flex; margin-inline-end: 8px; flex: none; }
 #shortfence-pill {
-  appearance: none; border: 0; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 36px; padding: 0 14px 0 8px; margin-right: 8px;
-  border-radius: 18px; background: var(--sf-btn); color: var(--sf-text);
-  font-size: 14px; font-weight: 500; white-space: nowrap; flex: none;
-}
-#shortfence-pill:hover { background: var(--sf-hover); filter: brightness(1.25); }
-#shortfence-pill:focus-visible { outline: 2px solid var(--sf-blue); outline-offset: 2px; }
-#shortfence-pill .sf-ring { width: 22px; height: 22px; }
-#shortfence-pill .sf-ring svg circle { stroke-width: 4.5; }
-#shortfence-pill .sf-ring[data-tone="ok"] .sf-arc { stroke: var(--sf-red); }
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  block-size: 36px;
+  padding-inline: 8px 14px;
+  border-radius: 18px;
+  background: var(--sf-btn);
+  color: var(--sf-text);
+  font: 500 14px/1 "Roboto", Arial, sans-serif;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 
-/* ---- dropdown menu ---- */
-#shortfence-menu {
-  position: fixed; z-index: 2147483600; width: 300px; max-width: calc(100vw - 16px);
-  background: var(--sf-menu); border-radius: 12px; padding: 8px 0;
-  box-shadow: 0 4px 32px rgba(0,0,0,.4); font-size: 14px;
+  &:hover, &[aria-expanded="true"] { background: var(--sf-hover); }
+  & .sf-ring { --sf-ring-size: 22px; --sf-ring-thickness: 3.5px; }
+  & .sf-ring > progress[data-tone="ok"] { --sf-fill: var(--sf-red); }
 }
-#shortfence-menu .sf-m-head { display: flex; gap: 14px; align-items: center; padding: 8px 16px 12px; }
-#shortfence-menu .sf-m-head .sf-ring { width: 52px; height: 52px; font-size: 18px; flex: none; }
-#shortfence-menu .sf-m-head .sf-ring svg circle { stroke-width: 2.4; }
-#shortfence-menu .sf-m-title { font-size: 16px; font-weight: 500; line-height: 22px; }
-#shortfence-menu .sf-m-sub { color: var(--sf-text-2); font-size: 12px; line-height: 18px; }
-#shortfence-menu hr { border: 0; border-top: 1px solid var(--sf-sep); margin: 8px 0; }
-#shortfence-menu .sf-m-h { padding: 4px 16px 4px; font-weight: 500; font-size: 14px; }
-#shortfence-menu .sf-m-item {
-  display: flex; align-items: center; gap: 14px; width: 100%;
-  min-height: 40px; padding: 0 16px; border: 0; background: none;
-  color: var(--sf-text); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
-}
-#shortfence-menu .sf-m-item:hover { background: var(--sf-hover); }
-#shortfence-menu .sf-m-item .sf-m-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#shortfence-menu .sf-m-item .sf-m-meta { color: var(--sf-text-2); font-size: 12px; flex: none; }
-#shortfence-menu .sf-m-empty { padding: 4px 16px 8px; color: var(--sf-text-2); font-size: 13px; }
-#shortfence-menu .sf-switch { position: relative; width: 36px; height: 14px; border-radius: 7px; background: var(--sf-sep); flex: none; }
-#shortfence-menu .sf-switch::after {
-  content: ""; position: absolute; top: -3px; left: -2px; width: 20px; height: 20px; border-radius: 50%;
-  background: #ccc; box-shadow: 0 1px 3px rgba(0,0,0,.4); transition: left .15s, background-color .15s;
-}
-#shortfence-menu .sf-switch[aria-checked="true"] { background: color-mix(in srgb, var(--sf-blue) 50%, transparent); }
-#shortfence-menu .sf-switch[aria-checked="true"]::after { left: 18px; background: var(--sf-blue); }
-#shortfence-menu svg.sf-ico { width: 24px; height: 24px; fill: currentColor; flex: none; }
 
-/* ---- snackbar (bottom-left, like "Saved to Watch later") ---- */
-#shortfence-count-modal {
-  position: fixed; left: 24px; bottom: 24px; z-index: 2147483646;
-  display: flex; align-items: center; gap: 12px;
-  min-height: 48px; max-width: min(420px, calc(100vw - 48px)); padding: 12px 16px;
-  border-radius: 8px; background: var(--sf-text); color: var(--sf-base);
-  font-size: 14px; line-height: 20px; box-shadow: 0 4px 18px rgba(0,0,0,.35);
-  animation: sf-snack-in .2s ease-out;
+.sf-rail-btn:focus-visible,
+#shortfence-pill:focus-visible,
+.sf-menu :is(button, a):focus-visible,
+.sf-toast button:focus-visible,
+#shortfence-overlay-root button:focus-visible {
+  outline: 2px solid var(--sf-blue);
+  outline-offset: 2px;
 }
-#shortfence-count-modal[data-tone="last"] { background: var(--sf-amber); color: #0f0f0f; }
-#shortfence-count-modal[data-tone="out"] { background: var(--sf-red); color: #fff; }
-#shortfence-count-modal .sf-ring { width: 22px; height: 22px; flex: none; }
-#shortfence-count-modal .sf-ring svg circle { stroke-width: 4.5; }
-#shortfence-count-modal[data-tone] .sf-ring .sf-arc { stroke: currentColor; }
-@keyframes sf-snack-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* ---- limit reached screen ---- */
+/* ---- dropdown menu (popover="auto") ---- */
+.sf-menu[popover] {
+  inline-size: 300px;
+  max-inline-size: calc(100vw - 16px);
+  max-block-size: calc(100dvh - 16px);
+  overflow: auto;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sf-menu);
+  color: var(--sf-text);
+  box-shadow: 0 4px 32px rgb(0 0 0 / .4);
+  font-size: 14px;
+}
+/* Anchored to the trigger that opened it (implicit anchor from commandfor). */
+@supports (position-area: block-end) {
+  .sf-menu[popover] {
+    inset: auto;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+  .sf-menu.sf-menu-rail[popover] {
+    /* span-all: the menu is taller than the button, so let it use the full
+       height and center itself on the button (anchor-center). */
+    position-area: inline-start span-all;
+    margin-inline-end: 12px;
+    position-try-fallbacks: flip-inline;
+  }
+  .sf-menu.sf-menu-pill[popover] {
+    position-area: block-end span-inline-start;
+    margin-block-start: 8px;
+  }
+}
+@supports not (position-area: block-end) {
+  /* Script places the menu next to its trigger (see menu.ts). */
+  .sf-menu[popover] { position: fixed; inset: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sf-menu[popover] {
+    opacity: 0;
+    translate: 0 -.25rem;
+    transition: opacity, translate, display, overlay;
+    transition-duration: .15s;
+    transition-behavior: allow-discrete;
+  }
+  .sf-menu[popover]:popover-open {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: .1s;
+    @starting-style { opacity: 0; translate: 0 -.25rem; }
+  }
+}
+
+.sf-menu {
+  & .sf-m-head { display: flex; gap: 14px; align-items: center; padding: 8px 16px 12px; }
+  & .sf-m-head .sf-ring { --sf-ring-size: 52px; --sf-ring-thickness: 3px; font-size: 18px; }
+  & .sf-m-title { font-size: 16px; font-weight: 500; line-height: 22px; }
+  & .sf-m-sub { color: var(--sf-text-2); font-size: 12px; line-height: 18px; }
+  & hr { border: 0; border-block-start: 1px solid var(--sf-sep); margin: 8px 0; }
+  & .sf-m-h { padding: 4px 16px; font-weight: 500; }
+  & .sf-m-empty { padding: 4px 16px 8px; color: var(--sf-text-2); font-size: 13px; }
+
+  & [focusgroup] :is(button, a) {
+    --sf-icon-size: 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    inline-size: 100%;
+    min-block-size: 40px;
+    padding-inline: 16px;
+    border: 0;
+    background: none;
+    color: var(--sf-text);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  & [focusgroup] :is(button, a):is(:hover, :focus) { background: var(--sf-hover); outline: 0; }
+  & [focusgroup] :is(button, a):focus-visible { outline: 2px solid var(--sf-blue); outline-offset: -2px; }
+  & .sf-m-text { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & .sf-m-meta { color: var(--sf-text-2); font-size: 12px; flex: none; }
+  & svg.sf-ico { inline-size: var(--sf-icon-size); block-size: var(--sf-icon-size); fill: currentColor; flex: none; }
+
+  /* Check mark slot for menuitemcheckbox, drawn from aria-checked. */
+  & [role="menuitemcheckbox"]::after {
+    content: "";
+    flex: none;
+    inline-size: 20px;
+    text-align: center;
+    font-size: 16px;
+    color: var(--sf-blue);
+  }
+  & [role="menuitemcheckbox"][aria-checked="true"]::after { content: "✓"; }
+}
+
+/* ---- toast (popover="manual", bottom-left like "Saved to Watch later") ---- */
+#shortfence-toasts { display: contents; }
+.sf-toast[popover] {
+  position: fixed;
+  inset: auto auto 24px 24px;
+  margin: 0;
+  border: 0;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 48px;
+  max-inline-size: min(420px, calc(100vw - 48px));
+  padding: 8px 8px 8px 16px;
+  border-radius: 8px;
+  background: var(--sf-text);
+  color: var(--sf-base);
+  font: 400 14px/20px "Roboto", Arial, sans-serif;
+  box-shadow: 0 4px 18px rgb(0 0 0 / .35);
+  opacity: 0;
+  transition: opacity, translate, display, overlay;
+  transition-duration: .2s;
+  transition-behavior: allow-discrete;
+
+  &:popover-open:where(:not([data-closing])) {
+    display: flex;
+    opacity: 1;
+    @starting-style { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 0;
+      @starting-style { translate: 0 16px; }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) { translate: 0 16px; }
+  &[data-closing] { display: flex; }
+  &[data-tone="last"] { background: var(--sf-amber); color: #0f0f0f; }
+  & .sf-ring { --sf-ring-size: 22px; --sf-ring-thickness: 3.5px; }
+  & .sf-ring > progress { --sf-fill: currentColor; }
+  & .sf-toast-text { flex: 1; }
+  & button {
+    appearance: none;
+    border: 0;
+    flex: none;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  & button:hover { background: rgb(0 0 0 / .1); }
+}
+.sf-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- limit reached: a native modal <dialog> ---- */
 #shortfence-overlay-root {
-  position: fixed; inset: 0; z-index: 2147483647;
-  display: grid; place-items: center; padding: 24px; overflow: auto;
+  inline-size: 100vw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
   background: var(--sf-base);
+  color: var(--sf-text);
+
+  &[open] { display: grid; place-items: center; }
+  &::backdrop {
+    background: var(--yt-spec-base-background, #0f0f0f);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  &:modal { overscroll-behavior: contain; }
+
+  & .sf-empty { inline-size: min(360px, 100%); text-align: center; display: flex; flex-direction: column; align-items: center; }
+  & .sf-ring { --sf-ring-size: 120px; --sf-ring-thickness: 4px; color: var(--sf-red); font-size: 40px; }
+  & h1 { margin: 24px 0 8px; font-size: 24px; line-height: 32px; font-weight: 700; color: var(--sf-text); text-wrap: balance; }
+  & p { margin: 0; font-size: 14px; line-height: 20px; color: var(--sf-text-2); text-wrap: pretty; }
+  & .sf-actions { display: flex; flex-direction: column; gap: 8px; inline-size: 240px; margin-block-start: 24px; }
+  & .sf-pill {
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    block-size: 36px;
+    padding-inline: 16px;
+    border-radius: 18px;
+    font: 500 14px/36px "Roboto", Arial, sans-serif;
+  }
+  & .sf-primary { background: var(--sf-text); color: var(--sf-base); }
+  & .sf-secondary { background: var(--sf-btn); color: var(--sf-text); }
+  & .sf-pill:hover { filter: brightness(.9); }
 }
-#shortfence-overlay-root .sf-empty { width: min(360px, 100%); text-align: center; display: flex; flex-direction: column; align-items: center; }
-#shortfence-overlay-root .sf-empty-ico { width: 120px; height: 120px; color: var(--sf-red); }
-#shortfence-overlay-root .sf-empty-ico .sf-ring { width: 120px; height: 120px; font-size: 40px; }
-#shortfence-overlay-root .sf-empty-ico .sf-ring svg circle { stroke-width: 1.6; }
-#shortfence-overlay-root .sf-empty-ico .sf-num b { color: var(--sf-red); }
-#shortfence-overlay-root h1 { margin: 24px 0 8px; font-size: 24px; line-height: 32px; font-weight: 700; color: var(--sf-text); }
-#shortfence-overlay-root p { margin: 0; font-size: 14px; line-height: 20px; color: var(--sf-text-2); }
-#shortfence-overlay-root .sf-actions { display: flex; flex-direction: column; gap: 8px; width: 240px; margin-top: 24px; }
-#shortfence-overlay-root .sf-pill {
-  appearance: none; border: 0; cursor: pointer; height: 36px; padding: 0 16px; border-radius: 18px;
-  font: 500 14px/36px "Roboto", Arial, sans-serif; text-decoration: none; text-align: center;
-}
-#shortfence-overlay-root .sf-pill.sf-primary { background: var(--sf-text); color: var(--sf-base); }
-#shortfence-overlay-root .sf-pill.sf-secondary { background: var(--sf-btn); color: var(--sf-text); }
-#shortfence-overlay-root .sf-pill:hover { filter: brightness(.9); }
-#shortfence-overlay-root .sf-pill:focus-visible { outline: 2px solid var(--sf-blue); outline-offset: 2px; }
 `;
 
 export function ensureStyles(): void {
   if (document.getElementById(STYLE_ID)) return;
   const style = document.createElement("style");
   style.id = STYLE_ID;
-  style.textContent = CSS;
+  style.textContent = STYLES;
   (document.head ?? document.documentElement).append(style);
 }
 
 /**
- * Builds a progress ring with the watched count in large type and
- * "/limit" in small type inside it.
+ * Quota ring: a native <progress> (the accessible source of truth) painted as
+ * a ring, with the watched count large and "/limit" small in the middle.
+ * Pass `decorative` when the ring sits inside a control that already says
+ * the same thing in its own label.
  */
-export function createRing(): HTMLElement {
+export function createRing(opts: { decorative?: boolean; label?: string } = {}): HTMLElement {
   const ring = document.createElement("span");
   ring.className = "sf-ring";
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "0 0 36 36");
-  svg.setAttribute("aria-hidden", "true");
-  for (const cls of ["sf-track", "sf-arc"]) {
-    const c = document.createElementNS(SVG_NS, "circle");
-    c.setAttribute("class", cls);
-    c.setAttribute("cx", "18");
-    c.setAttribute("cy", "18");
-    c.setAttribute("r", "15.9155"); // circumference = 100
-    c.setAttribute("pathLength", "100");
-    svg.append(c);
-  }
+  const progress = document.createElement("progress");
+  progress.setAttribute("aria-label", opts.label ?? "Shorts watched today");
   const num = document.createElement("span");
   num.className = "sf-num";
+  num.setAttribute("aria-hidden", "true");
   num.append(document.createElement("b"), document.createElement("small"));
-  ring.append(svg, num);
+  ring.append(progress, num);
+  if (opts.decorative) ring.setAttribute("aria-hidden", "true");
   return ring;
 }
 
@@ -194,22 +415,28 @@ export function updateRing(
   limit: number,
   opts: { showNumber?: boolean } = {},
 ): void {
-  const tone = quotaTone(count, limit);
-  ring.dataset.tone = tone;
-  const pct = limit <= 0 ? 100 : Math.min(100, Math.max(0, (count / limit) * 100));
-  const arc = ring.querySelector(".sf-arc");
-  // A zero-length round-capped stroke still draws a dot; hide it at 0.
-  arc?.setAttribute("stroke-dasharray", `${pct} 100`);
-  arc?.setAttribute("stroke-opacity", pct === 0 ? "0" : "1");
-  const num = ring.querySelector(".sf-num");
+  const progress = ring.querySelector("progress");
+  if (progress) {
+    // <progress> needs max > 0; a limit of 0 reads as "full".
+    const max = Math.max(1, limit);
+    const value = limit <= 0 ? 1 : Math.min(count, max);
+    progress.max = max;
+    progress.value = value;
+    progress.dataset.tone = quotaTone(count, limit);
+    progress.style.setProperty("--sf-value", String((value / max) * 100));
+    progress.setAttribute("aria-valuetext", `${count} of ${limit} Shorts watched today`);
+  }
+  const num = ring.querySelector<HTMLElement>(".sf-num");
   if (num) {
-    (num as HTMLElement).style.display = opts.showNumber === false ? "none" : "";
+    num.hidden = opts.showNumber === false;
     const big = num.querySelector("b");
     const small = num.querySelector("small");
     if (big) big.textContent = String(count);
     if (small) small.textContent = `/${limit}`;
   }
 }
+
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 export function svgIcon(path: string): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -230,4 +457,40 @@ export function formatDuration(totalSeconds: number): string {
   if (m < 60) return r ? `${m}m ${r}s` : `${m}m`;
   const h = Math.floor(m / 60);
   return `${h}h ${m % 60}m`;
+}
+
+/**
+ * Exit transitions out of the top layer need `overlay` + discrete `display`
+ * transitions (missing in Firefox). Where unsupported, run the exit via a
+ * data-closing attribute and hide once the animation settles.
+ */
+let displayTransitionSupport: boolean | undefined;
+function canTransitionDisplay(): boolean {
+  if (displayTransitionSupport !== undefined) return displayTransitionSupport;
+  if (!CSS.supports("transition-behavior", "allow-discrete") || !document.body) return false;
+  const probe = document.createElement("div");
+  probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+  document.body.append(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = "none";
+  displayTransitionSupport = getComputedStyle(probe).display === "block";
+  probe.remove();
+  return displayTransitionSupport;
+}
+
+export async function hidePopoverAnimated(el: HTMLElement): Promise<void> {
+  if (!el.matches(":popover-open")) return;
+  if (!(CSS.supports("overlay", "auto") && canTransitionDisplay())) {
+    el.setAttribute("data-closing", "");
+    const animations = el.getAnimations({ subtree: true });
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((a) => a.finished)),
+        new Promise((r) => setTimeout(r, 2000)),
+      ]);
+    }
+    if (!el.hasAttribute("data-closing")) return;
+    el.removeAttribute("data-closing");
+  }
+  if (el.matches(":popover-open")) el.hidePopover();
 }

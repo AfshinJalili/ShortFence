@@ -39,6 +39,10 @@ for s in 48 96 128; do rsvg-convert -w $s -h $s public/icons/icon.svg -o public/
 for s in 16 32; do rsvg-convert -w $s -h $s public/icons/icon-small.svg -o public/icons/icon-$s.png; done
 ```
 
+## Browser support
+
+The UI is built on current platform features rather than custom widgets: popover menus opened by invoker commands and placed with CSS anchor positioning, a native modal `<dialog>` for the limit screen, `<progress>` rings, `<input type="checkbox" switch>`, `light-dark()` colors, and `ariaNotify()` announcements. The manifests set the matching minimums: **Firefox/Zen 147+** and **Chrome 141+**. Within that range, gaps are handled with fallbacks: a small keyboard script where `focusgroup` is missing, `input-switch-polyfill` (loaded only where `switch` is unsupported), a mask where `background-clip: border-area` is missing, and a scripted exit animation where `overlay` transitions are missing.
+
 ## Requirements
 
 - Node.js 20+ recommended
