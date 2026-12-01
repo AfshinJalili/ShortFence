@@ -1,6 +1,6 @@
 {
   "name": "shortfence",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "private": true,
   "description": "Firefox/Zen and Chrome WebExtension that limits and tracks YouTube Shorts locally",
   "type": "module",
