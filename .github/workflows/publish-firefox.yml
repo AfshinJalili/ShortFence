@@ -1,0 +1,109 @@
+name: Publish to Firefox Add-ons
+
+# Push a version tag (for example from `npm version patch && git push --follow-tags`)
+# to build, test and submit that version to addons.mozilla.org.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-firefox
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Check the tag matches the add-on version
+        id: version
+        run: |
+          VERSION=$(node -p "require('./public/manifest.firefox.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match manifest version ${VERSION}"
+            exit 1
+          fi
+
+      - name: Test
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Build and lint
+        run: |
+          npm run build
+          npx web-ext lint --source-dir dist --warnings-as-errors
+
+      - name: Package
+        run: |
+          npx web-ext build --source-dir dist --artifacts-dir web-ext-artifacts --overwrite-dest
+          node scripts/package-chrome.mjs
+          git archive --format=zip -o "amo/shortfence-${{ steps.version.outputs.version }}-source.zip" HEAD
+
+      - name: Write release notes
+        run: |
+          PREV=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          if [ -n "$PREV" ]; then RANGE="$PREV..HEAD"; else RANGE="HEAD"; fi
+          git log --no-merges --pretty='- %s' $RANGE > release-notes.md
+          node -e '
+            const fs = require("fs");
+            const meta = JSON.parse(fs.readFileSync("amo/metadata.json", "utf8"));
+            const notes = fs.readFileSync("release-notes.md", "utf8").trim().slice(0, 3000);
+            // Updates only send version-level fields; the listing text is edited on AMO.
+            fs.writeFileSync("amo/version-metadata.json", JSON.stringify({
+              version: { ...meta.version, release_notes: { "en-US": notes || "Bug fixes and improvements." } },
+            }, null, 2));
+          '
+
+      - name: Check whether this version is already on addons.mozilla.org
+        id: amo
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          EXISTS=$(node scripts/amo-version-exists.mjs shortfence@local.dev "${{ steps.version.outputs.version }}")
+          echo "exists=$EXISTS" >> "$GITHUB_OUTPUT"
+          if [ "$EXISTS" = "true" ]; then
+            echo "::notice::Version ${{ steps.version.outputs.version }} is already on addons.mozilla.org; skipping submission."
+          fi
+
+      - name: Submit to addons.mozilla.org
+        if: steps.amo.outputs.exists != 'true'
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          npx web-ext sign \
+            --source-dir dist \
+            --channel listed \
+            --amo-metadata amo/version-metadata.json \
+            --upload-source-code "amo/shortfence-${{ steps.version.outputs.version }}-source.zip" \
+            --approval-timeout 0 \
+            --artifacts-dir web-ext-artifacts
+
+      - name: Create GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "ShortFence ${{ steps.version.outputs.version }}" \
+            --notes-file release-notes.md \
+            web-ext-artifacts/*.zip \
+            "amo/shortfence-${{ steps.version.outputs.version }}-source.zip"

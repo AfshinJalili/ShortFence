@@ -63,7 +63,9 @@ A Short counts when real playback reaches the earlier of the minimum seconds or 
 
 ## Install
 
-ShortFence isn't on the add-on stores yet, so you build it yourself:
+**Firefox and Zen:** install from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/shortfence/) (once Mozilla's review of the first version is done). It updates itself.
+
+**Build it yourself** (or for Chrome, which isn't in the Chrome Web Store yet):
 
 ```bash
 git clone https://github.com/AfshinJalili/ShortFence.git
@@ -107,6 +109,15 @@ npm run icons         # regenerate src/shared/icons.ts from Material Symbols
 - Product brief (who it's for, principles): [PRODUCT.md](PRODUCT.md)
 - Design system (colors, type, components, motion): [DESIGN.md](DESIGN.md)
 
+**Releasing:** publishing to [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/shortfence/) is automatic. Bump the version and push the tag:
+
+```bash
+npm version patch          # or minor / major: updates package.json and both manifests, commits, tags vX.Y.Z
+git push --follow-tags
+```
+
+The tag starts `.github/workflows/publish-firefox.yml`, which tests, builds and lints the add-on, then submits it with its source code to addons.mozilla.org for review. It also creates a GitHub release with the Firefox, Chrome and source zips. Commit messages since the previous tag become the release notes. The workflow needs two repository secrets, `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`, from [AMO's API key page](https://addons.mozilla.org/en-US/developers/addon/api/key/). Store listing text (summary, description) is edited on AMO; `amo/metadata.json` keeps the original copy and the license and reviewer notes sent with each version.
+
 **Icons:** UI icons come from Google's [Material Symbols](https://fonts.google.com/icons) (Rounded, Apache-2.0) via `@material-symbols/svg-400`. `scripts/gen-icons.mjs` copies the ones we use into `src/shared/icons.ts`; add a name there and run `npm run icons`. The app icon is `public/icons/icon.svg` (and `icon-small.svg` for 16/32px). Regenerate its PNGs with:
 
 ```bash
@@ -124,7 +135,7 @@ for s in 16 32; do rsvg-convert -w $s -h $s public/icons/icon-small.svg -o publi
 
 ## Roadmap
 
-- Mozilla (AMO) signing and a Chrome Web Store listing
+- A Chrome Web Store listing
 - Optional sync, while keeping local-first as the default
 
 ## License

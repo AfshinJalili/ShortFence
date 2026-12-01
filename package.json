@@ -16,7 +16,8 @@
     "web-ext:run": "npm run build && web-ext run --source-dir dist --firefox=${ZEN_FIREFOX_BIN:-firefox} --no-input",
     "chrome:run": "npm run build && web-ext run --source-dir dist-chrome --target chromium --chromium-binary=${CHROME_BIN:-google-chrome} --no-input",
     "chrome:smoke": "npm run build && node scripts/chrome-smoke.mjs",
-    "icons": "node scripts/gen-icons.mjs"
+    "icons": "node scripts/gen-icons.mjs",
+    "version": "node scripts/sync-version.mjs && git add public/manifest.firefox.json public/manifest.chrome.json"
   },
   "devDependencies": {
     "@material-symbols/svg-400": "^0.49.0",

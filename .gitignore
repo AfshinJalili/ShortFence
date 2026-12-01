@@ -8,3 +8,6 @@ web-ext-artifacts/
 .env.*
 coverage/
 .vite/
+
+# AMO source-code archives (built in CI)
+amo/*.zip

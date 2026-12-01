@@ -1,0 +1,26 @@
+{
+  "categories": {
+    "firefox": [
+      "photos-music-videos"
+    ]
+  },
+  "summary": {
+    "en-US": "A daily limit for YouTube Shorts that lives inside YouTube. A native-looking counter above the Like button, blocks Shorts after your limit until midnight, and keeps all data on your device."
+  },
+  "description": {
+    "en-US": "ShortFence puts a daily limit on YouTube Shorts, right inside YouTube.\n\n<b>How it works</b>\n\u2022 A counter appears above the Like button on every Short, showing how many you've watched today (for example 3/5). Its ring turns amber on your last Short and red at the limit.\n\u2022 An optional counter in YouTube's top bar shows your count on every YouTube page.\n\u2022 When a Short is counted, both counters animate to the new number. No pop-ups.\n\u2022 Once you reach your limit, Shorts are blocked until local midnight, with a quick way back to longer videos.\n\u2022 Optional: block scrolling from one Short to the next.\n\n<b>Only Shorts you actually watch count</b>\nA Short counts after you've watched it for a few seconds or a share of its length (5 seconds or 30% by default, whichever comes first). Scrolling past or seeking doesn't count, and the same Short never counts twice in a day.\n\n<b>Settings and history</b>\nSet your daily limit (0 to 100), adjust the counting rule, see the last 7 days against your limit and your most-watched channels, and browse your history. Download it as JSON or CSV, or clear it at any time.\n\n<b>Private by design</b>\nEverything stays in your browser's extension storage. No account, no server, no analytics, no tracking. ShortFence only runs on youtube.com and doesn't affect the YouTube mobile apps.\n\nOpen source: https://github.com/AfshinJalili/ShortFence"
+  },
+  "homepage": {
+    "en-US": "https://github.com/AfshinJalili/ShortFence"
+  },
+  "support_url": {
+    "en-US": "https://github.com/AfshinJalili/ShortFence/issues"
+  },
+  "tags": [
+    "youtube"
+  ],
+  "version": {
+    "license": "MIT",
+    "approval_notes": "Build from the attached source: Node.js 20+, run `npm ci` then `npm run build`; the add-on is in dist/. The bundler is Vite (scripts/build.mjs). No remote code, no network requests; all data stays in storage.local."
+  }
+}
