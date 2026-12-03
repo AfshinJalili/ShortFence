@@ -115,14 +115,18 @@ if (forceIcon || hasDefaultIcon) {
 }
 
 const existingPreviews = current.previews ?? [];
+let activePreviews = existingPreviews;
+
 if (replacePreviews && existingPreviews.length > 0) {
   for (const preview of existingPreviews) {
     await callJsonOrText(`${addonPath}previews/${preview.id}/`, { method: "DELETE" });
   }
   console.log(`Deleted ${existingPreviews.length} existing AMO preview(s).`);
+  activePreviews = [];
 }
 
 if (replacePreviews || existingPreviews.length === 0) {
+  activePreviews = [];
   for (const preview of PREVIEWS) {
     const form = new FormData();
     form.append("image", new Blob([preview.bytes], { type: "image/png" }), basename(preview.file));
@@ -131,13 +135,25 @@ if (replacePreviews || existingPreviews.length === 0) {
       method: "POST",
       body: form,
     });
-    await callJsonOrText(`${addonPath}previews/${created.id}/`, {
+    activePreviews.push(created);
+    console.log(`Uploaded preview ${preview.position + 1}/${PREVIEWS.length}: ${preview.file} (id ${created.id})`);
+  }
+  // AMO resizes uploaded previews asynchronously; wait briefly before patching captions so worker saves don't race.
+  await new Promise((r) => setTimeout(r, 4000));
+} else {
+  console.log(`AMO already has ${existingPreviews.length} preview(s); skipping image upload (pass --replace-previews to overwrite).`);
+}
+
+if (activePreviews.length === PREVIEWS.length) {
+  for (let i = 0; i < PREVIEWS.length; i++) {
+    const preview = PREVIEWS[i];
+    const target = activePreviews[i];
+    if (target.caption?.["en-US"] === preview.caption) continue;
+    await callJsonOrText(`${addonPath}previews/${target.id}/`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ caption: { "en-US": preview.caption } }),
     });
-    console.log(`Uploaded preview ${preview.position + 1}/${PREVIEWS.length}: ${preview.file} (id ${created.id})`);
+    console.log(`Updated caption for preview ${i + 1}/${PREVIEWS.length} (id ${target.id}).`);
   }
-} else {
-  console.log(`AMO already has ${existingPreviews.length} preview(s); skipping upload (pass --replace-previews to overwrite).`);
 }
