@@ -6,6 +6,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      replace_previews:
+        description: "Replace existing AMO screenshots"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -103,11 +108,14 @@ jobs:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
+          FLAGS=""
           if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
-            node scripts/amo-sync-listing.mjs --force-icon
-          else
-            node scripts/amo-sync-listing.mjs
+            FLAGS="--force-icon"
           fi
+          if [ "${{ inputs.replace_previews }}" = "true" ]; then
+            FLAGS="$FLAGS --replace-previews"
+          fi
+          node scripts/amo-sync-listing.mjs $FLAGS
 
       - name: Create GitHub release
         if: github.ref_type == 'tag'

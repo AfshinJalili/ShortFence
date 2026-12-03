@@ -37,7 +37,11 @@ const iconBytes = readFileSync(iconPath);
 const PREVIEWS = [
   {
     file: "store/chrome/screenshot-1-counter.png",
-    caption: "Counter above Like and in YouTube's top bar, with today's list and quick toggles",
+    caption: "YouTube Shorts view: counter ring above Like and counter pill next to Create",
+  },
+  {
+    file: "amo/screenshot-menu.png",
+    caption: "Quick menu in the Shorts player: today's watched Shorts and one-click toggles",
   },
   {
     file: "store/chrome/screenshot-2-settings.png",
