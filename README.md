@@ -63,7 +63,7 @@ A Short counts when real playback reaches the earlier of the minimum seconds or 
 
 ## Install
 
-**Firefox and Zen:** install from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/shortfence/) (once Mozilla's review of the first version is done). It updates itself.
+**Firefox and Zen:** install from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/shortfence/). It updates itself.
 
 **Chrome:** coming to the Chrome Web Store. Until then, build it yourself:
 
@@ -123,7 +123,7 @@ The tag starts `.github/workflows/publish.yml`:
 - **Firefox:** tests, builds and lints, then submits the add-on and its source code to addons.mozilla.org for review, and creates a GitHub release with the Firefox, Chrome and source zips. It needs the repository secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` from [AMO's API key page](https://addons.mozilla.org/en-US/developers/addon/api/key/).
 - **Chrome:** uploads the Chrome package to the Chrome Web Store and submits it for review. It needs one-time setup; see [docs/chrome-web-store.md](docs/chrome-web-store.md).
 
-Both skip a version that's already in their store, and commit messages since the previous tag become the release notes. Listing text is edited in each store's dashboard; `amo/metadata.json` and `store/chrome/` keep the original copy and images.
+Both skip a version that's already in their store, and commit messages since the previous tag become the release notes. The Firefox listing (`amo/metadata.json`, icon, and screenshots) is synced via `scripts/amo-sync-listing.mjs`; `store/chrome/` keeps the Chrome Web Store copy and images.
 
 **Icons:** UI icons come from Google's [Material Symbols](https://fonts.google.com/icons) (Rounded, Apache-2.0) via `@material-symbols/svg-400`. `scripts/gen-icons.mjs` copies the ones we use into `src/shared/icons.ts`; add a name there and run `npm run icons`. The app icon is `public/icons/icon.svg` (and `icon-small.svg` for 16/32px). Regenerate its PNGs with:
 

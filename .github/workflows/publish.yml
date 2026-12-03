@@ -98,6 +98,17 @@ jobs:
             --approval-timeout 0 \
             --artifacts-dir web-ext-artifacts
 
+      - name: Sync listing on addons.mozilla.org
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            node scripts/amo-sync-listing.mjs --force-icon
+          else
+            node scripts/amo-sync-listing.mjs
+          fi
+
       - name: Create GitHub release
         if: github.ref_type == 'tag'
         env:

@@ -5,10 +5,10 @@
     ]
   },
   "summary": {
-    "en-US": "A daily limit for YouTube Shorts that lives inside YouTube. A native-looking counter above the Like button, blocks Shorts after your limit until midnight, and keeps all data on your device."
+    "en-US": "Cut back on YouTube Shorts without quitting YouTube. Shows a native counter inside YouTube, blocks Shorts past your daily limit until midnight, and keeps all data on your device."
   },
   "description": {
-    "en-US": "ShortFence puts a daily limit on YouTube Shorts, right inside YouTube.\n\n<b>How it works</b>\n\u2022 A counter appears above the Like button on every Short, showing how many you've watched today (for example 3/5). Its ring turns amber on your last Short and red at the limit.\n\u2022 An optional counter in YouTube's top bar shows your count on every YouTube page.\n\u2022 When a Short is counted, both counters animate to the new number. No pop-ups.\n\u2022 Once you reach your limit, Shorts are blocked until local midnight, with a quick way back to longer videos.\n\u2022 Optional: block scrolling from one Short to the next.\n\n<b>Only Shorts you actually watch count</b>\nA Short counts after you've watched it for a few seconds or a share of its length (5 seconds or 30% by default, whichever comes first). Scrolling past or seeking doesn't count, and the same Short never counts twice in a day.\n\n<b>Settings and history</b>\nSet your daily limit (0 to 100), adjust the counting rule, see the last 7 days against your limit and your most-watched channels, and browse your history. Download it as JSON or CSV, or clear it at any time.\n\n<b>Private by design</b>\nEverything stays in your browser's extension storage. No account, no server, no analytics, no tracking. ShortFence only runs on youtube.com and doesn't affect the YouTube mobile apps.\n\nOpen source: https://github.com/AfshinJalili/ShortFence"
+    "en-US": "**Cut back on YouTube Shorts without quitting YouTube.**\n\nShortFence puts a daily limit on YouTube Shorts right inside YouTube's own interface — no nagging overlays, no pop-ups, and no leaving YouTube behind.\n\n**How it works**\n\n- **Counter above the Like button:** Every Short shows how many you've watched today (for example `3/5`). Its ring turns amber on your last Short and red when you reach your limit.\n- **Optional top-bar counter:** Keep an eye on today's count next to the Create button on every YouTube page.\n- **Quiet animations:** When a Short counts, the counter subtly animates to the new number.\n- **Midnight reset:** Once you hit your limit, Shorts stay blocked until local midnight, with one-click shortcuts back to longer videos or your home feed.\n- **Optional scroll lock:** Block swiping or scrolling from one Short to the next.\n\n**Only Shorts you actually watch count**\n\nA Short counts only after you watch it for at least **5 seconds or 30% of its length** (whichever comes first — fully customizable). Scrolling past or seeking doesn't count, and rewatching the same Short in a day never uses another slot.\n\n**Settings, stats & data**\n\n- Set any daily limit from 0 to 100 and fine-tune the counting rule.\n- View the last 7 days against your limit, your top channels, and your watched Shorts history.\n- Export your history as JSON or CSV, or clear it anytime.\n\n**Private by design**\n\nEverything stays in your browser's local extension storage. No account, no server, no analytics, and no tracking. ShortFence runs only on youtube.com and is 100% open source.\n\n[Source code & issues on GitHub](https://github.com/AfshinJalili/ShortFence)"
   },
   "homepage": {
     "en-US": "https://github.com/AfshinJalili/ShortFence"
@@ -17,7 +17,9 @@
     "en-US": "https://github.com/AfshinJalili/ShortFence/issues"
   },
   "tags": [
-    "youtube"
+    "youtube",
+    "content blocker",
+    "privacy"
   ],
   "version": {
     "license": "MIT",
