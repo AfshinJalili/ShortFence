@@ -272,3 +272,87 @@ ul {
 .hidden {
   display: none;
 }
+
+/* ---- YouTube time ---- */
+.yrow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 16px 8px;
+}
+.ytxt {
+  flex: 1;
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+}
+.pill-btn {
+  appearance: none;
+  border: 0;
+  flex: none;
+  block-size: 36px;
+  padding-inline: 16px;
+  border-radius: 18px;
+  background: var(--hover);
+  color: var(--text);
+  font: 500 14px/36px "Roboto", Arial, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pill-btn:hover {
+  background: var(--sep);
+}
+.pill-btn.text {
+  background: transparent;
+}
+.pill-btn.text:hover {
+  background: var(--hover);
+}
+.pill-btn.primary {
+  background: var(--text);
+  color: var(--bg);
+}
+.pill-btn.primary:hover {
+  opacity: 0.9;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 10px 56px;
+}
+.chips[hidden],
+.confirm[hidden] {
+  display: none;
+}
+.chip {
+  appearance: none;
+  border: 0;
+  block-size: 32px;
+  padding-inline: 12px;
+  border-radius: 8px;
+  background: var(--hover);
+  color: var(--text);
+  font: 500 14px "Roboto", Arial, sans-serif;
+  cursor: pointer;
+}
+.chip:hover {
+  background: var(--sep);
+}
+.confirm {
+  padding: 0 16px 10px 56px;
+}
+.confirm p {
+  margin: 0 0 8px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+:is(.pill-btn, .chip):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}

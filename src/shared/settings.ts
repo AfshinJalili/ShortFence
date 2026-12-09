@@ -9,7 +9,12 @@ export const DEFAULT_SETTINGS: Settings = {
   showMastheadCounter: true,
   historyRetentionDays: DEFAULT_HISTORY_RETENTION_DAYS,
   debugLogging: false,
+  showYouTubeTimer: true,
+  breakSuggestMinutes: 30,
 };
+
+/** Allowed values for "Suggest a break after" (0 = never). */
+export const BREAK_SUGGEST_CHOICES = [15, 30, 45, 60, 0] as const;
 
 export function normalizeSettings(input: unknown): Settings {
   const src =
@@ -47,6 +52,12 @@ export function normalizeSettings(input: unknown): Settings {
     ),
     historyRetentionDays,
     debugLogging: Boolean(src.debugLogging ?? DEFAULT_SETTINGS.debugLogging),
+    showYouTubeTimer: Boolean(src.showYouTubeTimer ?? DEFAULT_SETTINGS.showYouTubeTimer),
+    breakSuggestMinutes: (BREAK_SUGGEST_CHOICES as readonly number[]).includes(
+      Number(src.breakSuggestMinutes),
+    )
+      ? Number(src.breakSuggestMinutes)
+      : DEFAULT_SETTINGS.breakSuggestMinutes,
   };
 }
 

@@ -27,6 +27,10 @@ export type Settings = {
   showMastheadCounter: boolean;
   historyRetentionDays: number;
   debugLogging: boolean;
+  /** Show the session timer and "Take a break" in YouTube's top bar. */
+  showYouTubeTimer: boolean;
+  /** Session minutes after which "Take a break" grows a label; 0 = never. */
+  breakSuggestMinutes: number;
 };
 
 export type StoredState = {
@@ -87,4 +91,36 @@ export type PartialShortMetadata = {
   channelUrl?: string | null;
   description?: string | null;
   durationSeconds?: number | null;
+};
+
+// ---------- YouTube time (see GLOSSARY.md) ----------
+
+export type BreakLength = 15 | 30 | 60 | 120 | "today";
+
+export type YouTubeTimeDay = { seconds: number; sessions: number };
+
+export type YouTubeTimeState = {
+  version: 1;
+  /** The current session; it has ended once lastActiveAt is older than the away gap. */
+  session: { startedAt: number; lastActiveAt: number; seconds: number } | null;
+  /** Latest moment already credited, so overlapping tabs never count twice. */
+  lastCreditAt: number;
+  days: Record<string, YouTubeTimeDay>;
+  breakStartedAt: number | null;
+  breakUntil: number | null;
+  breakKind: "timed" | "today" | null;
+};
+
+export type YouTubeTimeView = {
+  now: number;
+  sessionSeconds: number;
+  sessionStartedAt: number | null;
+  sessionLastActiveAt: number | null;
+  todaySeconds: number;
+  sessionsToday: number;
+  onBreak: boolean;
+  breakStartedAt: number | null;
+  breakUntil: number | null;
+  breakKind: "timed" | "today" | null;
+  last7Days: Array<{ dateKey: string; seconds: number }>;
 };

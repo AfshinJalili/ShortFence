@@ -19,6 +19,7 @@ import {
 } from "./shield";
 import { setShortsDiscoveryHidden } from "./shorts-discovery";
 import { WatchTracker } from "./watch-tracker";
+import { isOnBreak, raiseBreakScreen, setYouTubeTimeSettings, startYouTubeTime } from "./youtube-time";
 
 let settings: Settings = { ...DEFAULT_SETTINGS };
 let blocked = false;
@@ -130,6 +131,8 @@ function enterBlocked(
   pauseAllVideos();
   hideEarlyShield();
   showOverlay({ count, limit, nextResetAt, reason });
+  // A break the user chose wins over the limit screen.
+  raiseBreakScreen();
   if (reason === "limit") {
     void sendMessage({ type: "GET_TODAY_SUMMARY" })
       .then((summary) => setBlockOverlayWatchTime(summary.watchedSecondsToday))
@@ -166,6 +169,7 @@ async function refreshSettings(): Promise<void> {
   try {
     settings = await sendMessage({ type: "GET_SETTINGS" });
     tracker.updateSettings(settings);
+    setYouTubeTimeSettings(settings);
   } catch (error) {
     logError("settings load failed", error);
   }
@@ -351,7 +355,7 @@ function armGuards(): void {
     () => Boolean(activeVideoId) && settings.disableFeedNavigation && !blocked,
   );
   stopPlaybackGuard = createPlaybackGuard(
-    () => blocked || isEarlyShieldVisible(),
+    () => blocked || isEarlyShieldVisible() || isOnBreak(),
   );
 }
 
@@ -369,6 +373,7 @@ function bindStorageListener(): void {
 async function boot(): Promise<void> {
   armGuards();
   startCounter();
+  startYouTubeTime();
   bindStorageListener();
   await refreshSettings();
   await refreshQuotaDiscovery();

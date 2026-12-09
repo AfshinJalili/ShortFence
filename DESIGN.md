@@ -187,7 +187,7 @@ components:
 
 **Creative North Star: "The Fence Inside the House"**
 
-ShortFence does not arrive as a productivity app with its own brand world. It builds its fence out of YouTube's own materials: Roboto, YouTube's near-black and off-white grounds, its translucent tonal chips, pill buttons, underline tabs and settings rows with switches. Inside youtube.com the content script reads YouTube's own `--yt-spec-*` variables, so the counter follows whatever theme YouTube is in; the settings page and popup reproduce the same values with `light-dark()` and follow the system theme. A person should not be able to tell where YouTube stops and ShortFence starts, except that one thing in the room is counting.
+ShortFence does not arrive as a productivity app with its own brand world. It builds its fence out of YouTube's own materials: Roboto, YouTube's near-black and off-white grounds, its translucent tonal chips, pill buttons, underline tabs and settings rows with switches. Inside youtube.com the content script reads YouTube's own colour variables (`--yt-sys-color-baseline--*`, then the older `--yt-spec-*`), so the counter follows whatever theme YouTube is in; the settings page and popup reproduce the same values with `light-dark()` and follow the system theme. A person should not be able to tell where YouTube stops and ShortFence starts, except that one thing in the room is counting.
 
 That one thing is the quota ring. It appears on every surface (above the Like button in the Shorts rail, in the masthead pill next to Create, in the dropdown menu, in the popup, at 120px on the limit screen, and as the segmented limit control on the settings page) and it is the only place colour carries meaning: red for quota and data, amber for the last allowed Short, blue only for focus, switches and checks. Everything else stays in greys. Density is YouTube's: 14px body, 40px menu rows, 36px pills, 16px row padding, calm and compact.
 
@@ -212,7 +212,7 @@ A greyscale YouTube ground with three meaning-bearing hues and nothing decorativ
 - **Last-One Amber** (`last-amber`): the quota tone when exactly one Short remains. Replaces red on used segments and the ring fill, and tints the count-up's expanding ring. A warning state, never a decoration.
 
 ### Tertiary
-- **Focus Blue** (`focus-blue` light, `focus-blue-dark` dark): YouTube's call-to-action blue. Focus outlines, `accent-color` for native switches, caret, text selection tint, and the menu check mark. In YouTube it resolves from `--yt-spec-call-to-action`.
+- **Focus Blue** (`focus-blue` light, `focus-blue-dark` dark): YouTube's call-to-action blue. Focus outlines, `accent-color` for native switches, caret, text selection tint, and the menu check mark. In YouTube it resolves from `--yt-sys-color-baseline--call-to-action` (older: `--yt-spec-call-to-action`).
 
 ### Neutral
 - **Canvas** (`canvas` / `canvas-dark`): page ground for settings; the limit screen and its backdrop use YouTube's base background.
@@ -220,7 +220,7 @@ A greyscale YouTube ground with three meaning-bearing hues and nothing decorativ
 - **Muted Grey** (`muted` / `muted-dark`): descriptions, meta, units, unselected tabs, dashed limit line.
 - **Raised Panel** (`raised` / `raised-dark`): sticky table header.
 - **Menu Surface** (`menu-surface-dark`): YouTube's menu background; the popup's dark ground and the settings dialog in dark mode.
-- **Tonal Layer** (`tonal`, `tonal-hover` and dark pairs): translucent fills for pill buttons, round buttons, row hover. In YouTube these come from `--yt-spec-badge-chip-background` and `--yt-spec-10-percent-layer`.
+- **Tonal Layer** (`tonal`, `tonal-hover` and dark pairs): translucent fills for pill buttons, round buttons, row hover. In YouTube these come from `--yt-sys-color-baseline--additive-background` and `--mono-tonal-hover` (older: `--yt-spec-badge-chip-background`, `--yt-spec-10-percent-layer`).
 - **Line / Track** (`line`, `track` and dark pairs): 1px row dividers and borders; empty ring segments and share-bar tracks.
 - **Chart Bar** (`chart-bar` / `chart-bar-dark`): past days in the 7-day chart.
 - **Switch Off** (`switch-off` / `switch-off-dark`): unchecked switch track (polyfill hook).
@@ -229,7 +229,7 @@ A greyscale YouTube ground with three meaning-bearing hues and nothing decorativ
 ### Named Rules
 **The Three Meanings Rule.** Red means quota or data, amber means one left, blue means focus or on. No hue appears anywhere else, and no new hue is added for decoration.
 
-**The Borrowed Palette Rule.** Inside youtube.com, colours come from YouTube's `--yt-spec-*` variables with dark-theme fallbacks; only red and amber are hard-coded. Outside YouTube, the same values are reproduced with `light-dark()` on `:root`.
+**The Borrowed Palette Rule.** Inside youtube.com, colours come from YouTube's `--yt-sys-color-baseline--*` variables (then the older `--yt-spec-*`), with fallbacks that follow YouTube's `html[dark]` attribute; only red and amber are hard-coded. The break screen's countdown ring is grey (muted), never red: red is for the Shorts quota. Outside YouTube, the same values are reproduced with `light-dark()` on `:root`.
 
 ## Typography
 
@@ -320,7 +320,7 @@ The count, everywhere. Two builds of one idea:
 ## Do's and Don'ts
 
 ### Do:
-- **Do** read YouTube's `--yt-spec-*` variables for anything drawn inside youtube.com, with dark-theme fallbacks, and reproduce the same values with `light-dark()` elsewhere.
+- **Do** read YouTube's colour variables (`--yt-sys-color-baseline--*`, then `--yt-spec-*`) for anything drawn inside youtube.com, with fallbacks that follow `html[dark]`, and reproduce the same values with `light-dark()` elsewhere.
 - **Do** show the count as the quota ring, backed by a native `<progress>` or labelled input so the value is accessible.
 - **Do** keep red for quota and data, amber (`#ffb020`) for the last allowed Short, and blue for focus, switches and checks.
 - **Do** use pill buttons (36px, 18px radius), 48px round buttons, underline tabs and settings rows with native switches.

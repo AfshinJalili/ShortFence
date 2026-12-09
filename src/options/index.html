@@ -111,6 +111,35 @@
                 <input id="debug-toggle" name="debugLogging" type="checkbox" switch aria-describedby="debug-desc" />
               </li>
             </ul>
+
+            <h2 class="section-title section-gap">YouTube time</h2>
+            <ul class="setting-list">
+              <li class="setting">
+                <div class="setting-text">
+                  <label for="timer-toggle">Show YouTube timer</label>
+                  <p id="timer-desc">A timer for this session in YouTube's top bar, with a "Take a break" button next to it. Only time when YouTube is the window you're using counts.</p>
+                </div>
+                <input id="timer-toggle" name="showYouTubeTimer" type="checkbox" switch aria-describedby="timer-desc" />
+              </li>
+              <li class="setting">
+                <div class="setting-text">
+                  <label for="break-suggest">Suggest a break after</label>
+                  <p id="break-suggest-desc">After this long, "Take a break" grows a label. Nothing is blocked unless you start a break.</p>
+                </div>
+                <select id="break-suggest" name="breakSuggestMinutes" class="select-field" aria-describedby="break-suggest-desc">
+                  <option value="15">15 min</option>
+                  <option value="30">30 min</option>
+                  <option value="45">45 min</option>
+                  <option value="60">60 min</option>
+                  <option value="0">Never</option>
+                </select>
+              </li>
+              <li class="setting">
+                <div class="setting-text">
+                  <p class="note">A session ends after 10 minutes away from YouTube, or when you take a break. During a break YouTube is paused in every tab, and you can end it early.</p>
+                </div>
+              </li>
+            </ul>
             <div class="rules-foot">
               <p class="save-status" id="save-status" role="status"></p>
               <button type="button" class="pill-btn tonal" id="reset-settings">Reset to defaults</button>
@@ -133,6 +162,12 @@
             <h2 class="section-title">Top channels</h2>
             <ol class="channel-list" id="top-channels"></ol>
             <p class="empty" id="channels-empty" hidden>Channels appear here once you've watched a few Shorts.</p>
+          </div>
+
+          <div class="ytime-week">
+            <h2 class="section-title">YouTube time, last 7 days</h2>
+            <p class="ytime-totals" id="yt-totals">–</p>
+            <ol class="week-chart" id="yt-week-chart" aria-label="Time on YouTube per day, last 7 days"></ol>
           </div>
 
           <div class="history">
@@ -166,7 +201,8 @@
             <h2 class="section-title">Your data stays here</h2>
             <p>
               ShortFence keeps everything it records in this browser's extension storage: which Shorts
-              you watched, their titles and channels, and how long you watched. There's no account,
+              you watched, their titles and channels, how long you watched, and how much time you spend
+              on YouTube each day. There's no account,
               no server and no analytics, so nothing is ever sent anywhere.
             </p>
           </div>
@@ -175,7 +211,7 @@
             <li class="setting">
               <div class="setting-text">
                 <span class="setting-label">Download your history</span>
-                <p>Every counted Short, as a JSON file for backups or a CSV file for spreadsheets.</p>
+                <p>Every counted Short, as a JSON file for backups (with your daily YouTube time) or a CSV file for spreadsheets.</p>
               </div>
               <div class="btn-row">
                 <button type="button" class="pill-btn tonal" id="export-json">
@@ -191,7 +227,7 @@
             <li class="setting">
               <div class="setting-text">
                 <span class="setting-label">Clear history</span>
-                <p>Deletes every recorded Short, including today's. Your settings stay as they are.</p>
+                <p>Deletes every recorded Short, including today's, and your daily YouTube time. Your settings stay as they are.</p>
               </div>
               <button type="button" class="pill-btn danger" id="clear-history" command="show-modal" commandfor="confirm-clear">
                 Clear history
@@ -205,7 +241,7 @@
     <dialog id="confirm-clear" aria-labelledby="confirm-title" aria-describedby="confirm-desc" closedby="any">
       <h1 id="confirm-title">Clear all history?</h1>
       <p id="confirm-desc">
-        This deletes every Short ShortFence has recorded on this device, including today's count. It can't be undone.
+        This deletes every Short ShortFence has recorded on this device, including today's count, and your daily YouTube time. It can't be undone.
       </p>
       <form method="dialog" class="dialog-actions">
         <button class="pill-btn tonal" value="cancel" autofocus>Cancel</button>

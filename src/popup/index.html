@@ -32,6 +32,34 @@
 
       <hr />
 
+      <section class="ytime" aria-labelledby="yt-heading">
+        <div class="h" id="yt-heading">YouTube</div>
+        <div class="yrow">
+          <svg class="ico" id="yt-icon" aria-hidden="true"></svg>
+          <div class="ytxt">
+            <div id="yt-main">–</div>
+            <div class="sub" id="yt-sub"></div>
+          </div>
+          <button type="button" class="pill-btn" id="yt-action" aria-expanded="false" aria-controls="yt-chips">Take a break</button>
+        </div>
+        <div class="chips" id="yt-chips" role="group" aria-label="Break length" hidden>
+          <button type="button" class="chip" data-length="15">15 min</button>
+          <button type="button" class="chip" data-length="30">30 min</button>
+          <button type="button" class="chip" data-length="60">1 hr</button>
+          <button type="button" class="chip" data-length="120">2 hr</button>
+          <button type="button" class="chip" data-length="today">Rest of today</button>
+        </div>
+        <div class="confirm" id="yt-confirm" role="group" aria-labelledby="yt-confirm-text" hidden>
+          <p id="yt-confirm-text">End your break? YouTube opens again in every tab.</p>
+          <div class="confirm-actions">
+            <button type="button" class="pill-btn text" id="yt-end">End break</button>
+            <button type="button" class="pill-btn primary" id="yt-keep">Keep my break</button>
+          </div>
+        </div>
+      </section>
+
+      <hr />
+
       <label class="item">
         <svg class="ico" data-icon="scrolling" aria-hidden="true"></svg>
         <span class="text">Block scrolling between Shorts</span>
@@ -41,6 +69,11 @@
         <svg class="ico" data-icon="topBar" aria-hidden="true"></svg>
         <span class="text">Counter in top bar</span>
         <input id="pill-toggle" type="checkbox" switch />
+      </label>
+      <label class="item">
+        <svg class="ico" data-icon="coffee" aria-hidden="true"></svg>
+        <span class="text">Timer in top bar</span>
+        <input id="timer-toggle" type="checkbox" switch />
       </label>
       <label class="item">
         <svg class="ico" data-icon="timer" aria-hidden="true"></svg>

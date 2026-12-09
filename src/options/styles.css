@@ -46,7 +46,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-:where(button, input, a, [tabindex]):focus-visible {
+:where(button, input, select, a, [tabindex]):focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
@@ -421,6 +421,27 @@ input[type="checkbox"][switch] {
   color: var(--muted);
 }
 
+.section-gap {
+  margin-block-start: 32px;
+}
+.setting-text p.note {
+  margin: 0;
+}
+.select-field {
+  flex: none;
+  block-size: 36px;
+  padding-inline: 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+.select-field:hover {
+  border-color: var(--muted);
+}
+
 .unit-field {
   display: inline-flex;
   align-items: center;
@@ -551,6 +572,15 @@ input:user-invalid {
 .totals,
 .history {
   grid-column: 1 / -1;
+}
+
+.ytime-totals {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+.ytime-totals b {
+  color: var(--fg);
+  font-weight: 500;
 }
 
 .totals {

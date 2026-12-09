@@ -4,7 +4,8 @@ import { formatResetTime } from "@shared/date";
 import { sendMessage } from "@shared/messages";
 import { hydrateIcons, iconSvg } from "@shared/icons";
 import { ensureSwitchSupport } from "@shared/switch-support";
-import type { HistoryStats, Settings, TodaySummary } from "@shared/types";
+import type { HistoryStats, Settings, TodaySummary, YouTubeTimeView } from "@shared/types";
+import { YT_TIME_STORAGE_KEY, formatMinutes, formatMinutesShort } from "@shared/youtube-time";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T =>
   document.getElementById(id) as T;
@@ -24,6 +25,10 @@ const retention = $<HTMLInputElement>("retention");
 const navToggle = $<HTMLInputElement>("nav-toggle");
 const pillToggle = $<HTMLInputElement>("pill-toggle");
 const debugToggle = $<HTMLInputElement>("debug-toggle");
+const timerToggle = $<HTMLInputElement>("timer-toggle");
+const breakSuggest = $<HTMLSelectElement>("break-suggest");
+const ytTotals = $("yt-totals");
+const ytWeekChart = $("yt-week-chart");
 const saveStatus = $("save-status");
 const totals = $("totals");
 const weekChart = $("week-chart");
@@ -275,10 +280,13 @@ const switches: Array<[HTMLInputElement, keyof Settings]> = [
   [navToggle, "disableFeedNavigation"],
   [pillToggle, "showMastheadCounter"],
   [debugToggle, "debugLogging"],
+  [timerToggle, "showYouTubeTimer"],
 ];
 for (const [input, key] of switches) {
   input.addEventListener("change", () => save({ [key]: input.checked } as Partial<Settings>));
 }
+
+breakSuggest.addEventListener("change", () => save({ breakSuggestMinutes: Number(breakSuggest.value) }));
 
 $("reset-settings").addEventListener("click", () => {
   setStatus("saving", "Resetting…");
@@ -301,6 +309,8 @@ function fillSettings(settings: Settings): void {
   navToggle.checked = settings.disableFeedNavigation;
   pillToggle.checked = settings.showMastheadCounter;
   debugToggle.checked = settings.debugLogging;
+  timerToggle.checked = settings.showYouTubeTimer;
+  breakSuggest.value = String(settings.breakSuggestMinutes);
   if (summary) summary = { ...summary, limit: settings.dailyLimit };
   renderLimit(settings.dailyLimit);
 }
@@ -446,6 +456,53 @@ function renderActivity(history: HistoryStats, limit: number): void {
   $<HTMLButtonElement>("clear-history").disabled = !hasHistory;
 }
 
+function renderYouTubeTime(view: YouTubeTimeView): void {
+  const days = [...view.last7Days].reverse();
+  const total = days.reduce((sum, d) => sum + d.seconds, 0);
+  const today = days[days.length - 1]?.seconds ?? 0;
+  ytTotals.replaceChildren();
+  const b1 = document.createElement("b");
+  b1.textContent = formatMinutes(today);
+  const b2 = document.createElement("b");
+  b2.textContent = formatMinutes(total / 7);
+  ytTotals.append(b1, " today so far, ", b2, " a day on average this week.");
+
+  ytWeekChart.replaceChildren();
+  // Whole minutes, so a bar never shows for time the label calls "0m".
+  const minutes = days.map((d) => Math.floor(d.seconds / 60));
+  const max = Math.max(1, ...minutes);
+  days.forEach((day, i) => {
+    const li = document.createElement("li");
+    const isToday = i === days.length - 1;
+    if (isToday) li.classList.add("today");
+    if (minutes[i] === 0) li.classList.add("zero");
+    const date = parseDateKey(day.dateKey);
+    li.setAttribute("aria-label", `${isToday ? "Today" : dateFormat.format(date)}: ${formatMinutes(day.seconds)}`);
+    const count = document.createElement("span");
+    count.className = "count";
+    count.setAttribute("aria-hidden", "true");
+    count.textContent = formatMinutesShort(day.seconds);
+    const bar = document.createElement("span");
+    bar.className = "bar";
+    bar.style.setProperty("--h", String((minutes[i] ?? 0) / max));
+    bar.style.setProperty("--i", String(i));
+    const label = document.createElement("span");
+    label.className = "day";
+    label.setAttribute("aria-hidden", "true");
+    label.textContent = isToday ? "Today" : dayFormat.format(date);
+    li.append(count, bar, label);
+    ytWeekChart.append(li);
+  });
+}
+
+async function loadYouTubeTime(): Promise<void> {
+  try {
+    renderYouTubeTime(await sendMessage({ type: "GET_YT_TIME" }));
+  } catch {
+    // The rest of the page still works; the chart just stays empty.
+  }
+}
+
 // ---------- data ----------
 
 function download(filename: string, content: string, type: string): void {
@@ -475,7 +532,7 @@ confirmClear.addEventListener("close", () => {
   confirmClear.returnValue = "";
   if (choice !== "clear") return;
   void sendMessage({ type: "CLEAR_HISTORY" })
-    .then(() => load())
+    .then(() => Promise.all([load(), loadYouTubeTime()]))
     .catch((error) => showError(error instanceof Error ? error.message : "Couldn't clear your history."));
 });
 
@@ -504,9 +561,22 @@ async function load(): Promise<void> {
 
 // Keep the page live while YouTube is open in another tab.
 browser.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && "shortfence_state" in changes) void load();
+  if (area !== "local") return;
+  if ("shortfence_state" in changes) void load();
+  // YouTube time is reported every few seconds; the chart only needs minutes.
+  if (YT_TIME_STORAGE_KEY in changes) scheduleYouTubeTimeRefresh();
 });
+
+let ytRefreshTimer = 0;
+function scheduleYouTubeTimeRefresh(): void {
+  if (ytRefreshTimer) return;
+  ytRefreshTimer = window.setTimeout(() => {
+    ytRefreshTimer = 0;
+    void loadYouTubeTime();
+  }, 30_000);
+}
 
 void ensureSwitchSupport();
 void ensureFocusGroupSupport();
 void load();
+void loadYouTubeTime();

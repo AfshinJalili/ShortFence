@@ -16,6 +16,14 @@ import {
   updateWatchProgress,
 } from "./quota";
 import { updateBadge } from "./badge";
+import {
+  clearYouTubeTimeHistory,
+  endYouTubeBreak,
+  exportYouTubeTime,
+  getYouTubeTime,
+  startYouTubeBreak,
+  tickYouTubeTime,
+} from "./youtube-time";
 
 async function refreshBadge(): Promise<void> {
   const summary = await getTodaySummary();
@@ -67,6 +75,7 @@ function handleMessage(message: unknown): Promise<unknown> {
       });
     case "CLEAR_HISTORY":
       return clearHistory().then(async (result) => {
+        await clearYouTubeTimeHistory();
         await refreshBadge();
         return result;
       });
@@ -76,9 +85,17 @@ function handleMessage(message: unknown): Promise<unknown> {
         return settings;
       });
     case "EXPORT_JSON":
-      return exportJson();
+      return exportYouTubeTime().then((youtubeTime) => exportJson({ youtubeTime }));
     case "EXPORT_CSV":
       return exportCsv();
+    case "YT_TIME_TICK":
+      return tickYouTubeTime(message.elapsedMs);
+    case "GET_YT_TIME":
+      return getYouTubeTime();
+    case "START_BREAK":
+      return startYouTubeBreak(message.length);
+    case "END_BREAK":
+      return endYouTubeBreak();
     default:
       return Promise.resolve({ error: "unhandled" });
   }

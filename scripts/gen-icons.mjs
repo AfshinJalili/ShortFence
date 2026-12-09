@@ -19,6 +19,9 @@ const ICONS = {
   remove: "remove",
   add: "add",
   timer: "timer",
+  coffee: "coffee",
+  bedtime: "bedtime",
+  schedule: "schedule",
 };
 
 const entries = Object.entries(ICONS).map(([key, name]) => {

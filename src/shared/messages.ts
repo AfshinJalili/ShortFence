@@ -1,4 +1,5 @@
 import type {
+  BreakLength,
   HistoryStats,
   PartialShortMetadata,
   RegisterWatchResult,
@@ -6,7 +7,9 @@ import type {
   ShortAccessDecision,
   ShortView,
   TodaySummary,
+  YouTubeTimeView,
 } from "./types";
+import { isBreakLength } from "./youtube-time";
 
 export type MessageType =
   | "CHECK_SHORT_ACCESS"
@@ -19,7 +22,11 @@ export type MessageType =
   | "CLEAR_HISTORY"
   | "RESET_SETTINGS"
   | "EXPORT_JSON"
-  | "EXPORT_CSV";
+  | "EXPORT_CSV"
+  | "YT_TIME_TICK"
+  | "GET_YT_TIME"
+  | "START_BREAK"
+  | "END_BREAK";
 
 export type CheckShortAccessMessage = {
   type: "CHECK_SHORT_ACCESS";
@@ -55,6 +62,11 @@ export type ClearHistoryMessage = { type: "CLEAR_HISTORY" };
 export type ResetSettingsMessage = { type: "RESET_SETTINGS" };
 export type ExportJsonMessage = { type: "EXPORT_JSON" };
 export type ExportCsvMessage = { type: "EXPORT_CSV" };
+/** A YouTube tab reports how long it has been in front since its last report. */
+export type YouTubeTimeTickMessage = { type: "YT_TIME_TICK"; elapsedMs: number };
+export type GetYouTubeTimeMessage = { type: "GET_YT_TIME" };
+export type StartBreakMessage = { type: "START_BREAK"; length: BreakLength };
+export type EndBreakMessage = { type: "END_BREAK" };
 
 export type ExtensionMessage =
   | CheckShortAccessMessage
@@ -67,7 +79,11 @@ export type ExtensionMessage =
   | ClearHistoryMessage
   | ResetSettingsMessage
   | ExportJsonMessage
-  | ExportCsvMessage;
+  | ExportCsvMessage
+  | YouTubeTimeTickMessage
+  | GetYouTubeTimeMessage
+  | StartBreakMessage
+  | EndBreakMessage;
 
 export type MessageResponseMap = {
   CHECK_SHORT_ACCESS: ShortAccessDecision;
@@ -81,6 +97,10 @@ export type MessageResponseMap = {
   RESET_SETTINGS: Settings;
   EXPORT_JSON: { json: string };
   EXPORT_CSV: { csv: string };
+  YT_TIME_TICK: YouTubeTimeView;
+  GET_YT_TIME: YouTubeTimeView;
+  START_BREAK: YouTubeTimeView;
+  END_BREAK: YouTubeTimeView;
 };
 
 const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
@@ -117,6 +137,14 @@ export function isExtensionMessage(value: unknown): value is ExtensionMessage {
         typeof (msg as UpdateSettingsMessage).settings === "object" &&
         (msg as UpdateSettingsMessage).settings !== null
       );
+    case "YT_TIME_TICK": {
+      const ms = (msg as YouTubeTimeTickMessage).elapsedMs;
+      return typeof ms === "number" && Number.isFinite(ms) && ms >= 0;
+    }
+    case "START_BREAK":
+      return isBreakLength((msg as StartBreakMessage).length);
+    case "GET_YT_TIME":
+    case "END_BREAK":
     case "GET_TODAY_SUMMARY":
     case "GET_HISTORY":
     case "GET_SETTINGS":

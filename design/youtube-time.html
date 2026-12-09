@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Time Mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- page (doc) tokens ---------- */
+:root {
+  --page-bg: #f7f7f7; --page-fg: #0f0f0f; --page-muted: #606060; --page-card: #ffffff; --page-line: rgb(0 0 0 / .1);
+  --accent: #065fd4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --page-bg: #181818; --page-fg: #f1f1f1; --page-muted: #aaa; --page-card: #202020; --page-line: rgb(255 255 255 / .12); --accent: #3ea6ff; }
+}
+:root[data-theme="dark"] { --page-bg: #181818; --page-fg: #f1f1f1; --page-muted: #aaa; --page-card: #202020; --page-line: rgb(255 255 255 / .12); --accent: #3ea6ff; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page-bg); color: var(--page-fg); font: 400 14px/20px Roboto, "YouTube Sans", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+header.doc h1 { font-size: 24px; line-height: 32px; margin: 0 0 4px; }
+header.doc p { margin: 0; color: var(--page-muted); max-width: 70ch; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 8px; position: sticky; top: 0; z-index: 50; background: var(--page-bg); padding: 8px 0; }
+.seg-ctl { display: inline-flex; border: 1px solid var(--page-line); border-radius: 18px; overflow: hidden; }
+.seg-ctl button { appearance: none; border: 0; background: transparent; color: var(--page-fg); font: 500 13px Roboto, Arial; height: 32px; padding: 0 14px; cursor: pointer; }
+.seg-ctl button[aria-pressed="true"] { background: var(--page-fg); color: var(--page-bg); }
+.toolbar .lbl { font-size: 12px; color: var(--page-muted); margin-right: 4px; }
+section.sec { margin-top: 40px; }
+section.sec > h2 { font-size: 18px; line-height: 24px; font-weight: 500; margin: 0 0 4px; }
+section.sec > p { margin: 0 0 16px; color: var(--page-muted); max-width: 75ch; }
+.k { display: inline-block; font: 700 10px/1 Roboto, Arial; letter-spacing: .08em; color: #ff0033; margin-bottom: 6px; text-transform: uppercase; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.cell { background: var(--page-card); border: 1px solid var(--page-line); border-radius: 12px; padding: 12px; min-width: 0; }
+.cell h3 { font-size: 14px; font-weight: 500; margin: 0 0 2px; }
+.cell .d { font-size: 12px; line-height: 18px; color: var(--page-muted); margin: 0 0 10px; }
+.cap { font-size: 12px; line-height: 18px; color: var(--page-muted); margin-top: 8px; }
+
+/* ---------- YouTube frame tokens ---------- */
+.yt {
+  --base: #0f0f0f; --text: #f1f1f1; --text2: #aaa; --menu: #282828; --raised: #212121;
+  --tonal: rgb(255 255 255 / .1); --tonal-h: rgb(255 255 255 / .2); --line: rgb(255 255 255 / .12); --track: rgb(255 255 255 / .16);
+  --inv-bg: #f1f1f1; --inv-fg: #0f0f0f; --blue: #3ea6ff; --skel: #272727; --tip: #717171;
+  --red: #ff0033; --amber: #ffb020; --chart: #3f3f3f;
+  background: var(--base); color: var(--text); font-family: Roboto, "YouTube Sans", Arial, sans-serif; border-radius: 12px; position: relative;
+}
+.yt.light {
+  --base: #ffffff; --text: #0f0f0f; --text2: #606060; --menu: #ffffff; --raised: #f2f2f2;
+  --tonal: rgb(0 0 0 / .05); --tonal-h: rgb(0 0 0 / .1); --line: rgb(0 0 0 / .1); --track: rgb(0 0 0 / .1);
+  --inv-bg: #0f0f0f; --inv-fg: #ffffff; --blue: #065fd4; --skel: #e5e5e5; --tip: #616161; --chart: #cfcfcf;
+}
+.yt.light.framed { box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1); }
+.ico { width: 24px; height: 24px; fill: currentColor; flex: none; }
+.ico.s20 { width: 20px; height: 20px; }
+.ico.s18 { width: 18px; height: 18px; }
+.yt button { font-family: inherit; color: inherit; }
+.yt :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* masthead */
+.mh { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 16px; }
+.mh .start { display: flex; align-items: center; gap: 16px; flex: none; }
+.rb { appearance: none; border: 0; background: transparent; inline-size: 40px; block-size: 40px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex: none; }
+.rb:hover { background: var(--tonal); }
+.rb.filled { background: var(--tonal); }
+.logo { display: flex; align-items: center; gap: 4px; font: 700 18px/1 Roboto, Arial; letter-spacing: -.04em; }
+.logo i { display: grid; place-items: center; width: 29px; height: 20px; border-radius: 6px; background: var(--red); }
+.logo i::after { content: ""; border-left: 8px solid #fff; border-top: 5px solid transparent; border-bottom: 5px solid transparent; margin-left: 2px; }
+.mh .mid { flex: 1; display: flex; justify-content: center; align-items: center; gap: 12px; min-width: 0; }
+.search { display: flex; flex: 0 1 560px; min-width: 0; height: 40px; }
+.search span { flex: 1; min-width: 0; border: 1px solid var(--line); border-right: 0; border-radius: 20px 0 0 20px; padding: 0 16px; display: flex; align-items: center; color: var(--text2); font-size: 16px; white-space: nowrap; overflow: hidden; }
+.search b { width: 64px; border: 1px solid var(--line); border-radius: 0 20px 20px 0; background: var(--tonal); display: grid; place-items: center; }
+.mh .end { display: flex; align-items: center; gap: 8px; flex: none; }
+.create { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px 0 10px; border-radius: 18px; background: var(--tonal); font: 500 14px Roboto, Arial; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #7b5cff, #ff7a59); margin-left: 8px; flex: none; }
+
+/* the Shorts pill (existing) */
+.spill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 8px; border-radius: 18px; background: var(--tonal); font: 500 14px/1 Roboto, Arial; font-variant-numeric: tabular-nums; flex: none; }
+.mring { --s: 22px; --t: 3.5px; --v: 60; --fill: var(--red); width: var(--s); height: var(--s); border-radius: 50%; flex: none;
+  background: conic-gradient(var(--fill) calc(var(--v) * 1%), var(--track) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - var(--t)), #000 calc(100% - var(--t) + .5px)); }
+
+/* ---------- NEW: session timer split pill ---------- */
+.tpill { display: inline-flex; align-items: stretch; height: 36px; border-radius: 18px; background: var(--tonal); flex: none; position: relative; }
+.tpill > button { appearance: none; border: 0; background: transparent; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 500 14px/1 Roboto, Arial; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tpill > button:hover { background: var(--tonal); }
+.tpill .t-half { padding: 0 10px 0 8px; border-radius: 18px 0 0 18px; }
+.tpill .c-half { padding: 0 10px; border-radius: 0 18px 18px 0; position: relative; }
+.tpill .c-half::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+.tpill .c-half .lab { display: inline-block; max-width: 0; overflow: hidden; opacity: 0; transition: max-width .25s cubic-bezier(.2,0,0,1), opacity .2s; }
+.tpill.grown .c-half { padding: 0 14px 0 10px; }
+.tpill.grown .c-half .lab { max-width: 120px; opacity: 1; }
+/* variant B: the grown CTA detaches into an inverse pill (YouTube's Subscribe treatment) */
+.tpill.vB.grown { background: transparent; gap: 8px; }
+.tpill.vB.grown .t-half { background: var(--tonal); border-radius: 18px; padding: 0 14px 0 8px; }
+.tpill.vB.grown .c-half { background: var(--inv-bg); color: var(--inv-fg); border-radius: 18px; }
+.tpill.vB.grown .c-half::before { display: none; }
+.tpill.vB.grown .c-half:hover { background: color-mix(in srgb, var(--inv-bg) 85%, var(--base)); }
+@media (prefers-reduced-motion: reduce) { .tpill .c-half .lab { transition: opacity .2s linear; } }
+
+/* tooltip (YouTube's) */
+.tip { position: absolute; top: calc(100% + 8px); left: 50%; translate: -50% 0; background: var(--tip); color: #fff; font: 400 12px/18px Roboto, Arial; padding: 2px 8px; border-radius: 4px; white-space: nowrap; pointer-events: none; }
+
+/* ---------- menus ---------- */
+.menu { background: var(--menu); color: var(--text); border-radius: 12px; padding: 8px 0; width: 300px; max-width: 100%;
+  box-shadow: 0 4px 32px rgb(0 0 0 / .1), 0 0 0 1px var(--line); font-size: 14px; }
+.yt:not(.light) .menu { box-shadow: 0 4px 32px rgb(0 0 0 / .4); }
+.m-head { display: flex; gap: 12px; align-items: center; padding: 8px 16px 12px; }
+.m-badge { width: 40px; height: 40px; border-radius: 50%; background: var(--tonal); display: grid; place-items: center; flex: none; }
+.m-title { font: 500 16px/22px Roboto, Arial; }
+.m-sub { font-size: 12px; line-height: 18px; color: var(--text2); }
+.m-sep { height: 1px; background: var(--line); margin: 8px 0; }
+.m-h { font: 500 16px/22px Roboto, Arial; padding: 8px 16px; }
+.m-item { appearance: none; border: 0; background: transparent; width: 100%; display: flex; align-items: center; gap: 16px; min-height: 40px; padding: 0 16px; text-align: left; font: 400 14px/20px Roboto, Arial; cursor: pointer; }
+.m-item:hover, .m-item.hover { background: var(--tonal); }
+.m-item .grow { flex: 1; }
+.m-item .meta { color: var(--text2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.m-item .chk { fill: var(--blue); }
+.m-note { padding: 4px 16px 8px; font-size: 12px; line-height: 18px; color: var(--text2); }
+.stat-row { display: flex; justify-content: space-between; padding: 6px 16px; font-variant-numeric: tabular-nums; }
+.stat-row span:first-child { color: var(--text2); }
+
+/* ---------- prototype frame ---------- */
+.frame { overflow: hidden; height: 560px; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; padding: 16px 24px; }
+.player { aspect-ratio: 16 / 9; border-radius: 12px; background: #000; position: relative; display: grid; place-items: center; overflow: hidden; }
+.player::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #3a2a52, #13324a 55%, #0b1a14); opacity: .9; }
+.player .pbtn { position: relative; width: 64px; height: 64px; border-radius: 50%; background: rgb(0 0 0 / .55); display: grid; place-items: center; color: #fff; }
+.player .bar { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 3px; background: rgb(255 255 255 / .3); }
+.player .bar i { display: block; width: 38%; height: 100%; background: var(--red); }
+.player .state { position: absolute; left: 12px; bottom: 22px; color: #fff; font-size: 12px; opacity: .85; }
+.skel { background: var(--skel); border-radius: 6px; height: 14px; margin-top: 10px; }
+.side { display: grid; gap: 10px; align-content: start; }
+.thumb { display: grid; grid-template-columns: 140px 1fr; gap: 8px; }
+.thumb i { aspect-ratio: 16/9; border-radius: 8px; background: var(--skel); }
+.thumb div .skel { margin-top: 2px; height: 10px; }
+.thumb div .skel + .skel { width: 60%; margin-top: 6px; }
+.pop { position: absolute; z-index: 20; }
+.pop[hidden] { display: none; }
+
+/* ---------- break screen ---------- */
+.bscreen { position: absolute; inset: 0; background: var(--base); display: grid; place-items: center; text-align: center; padding: 24px 16px; z-index: 30; border-radius: inherit; animation: fadein .25s ease-out; }
+.bscreen.out { animation: fadeout .25s ease-in forwards; }
+@keyframes fadein { from { opacity: 0; } }
+@keyframes fadeout { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bscreen, .bscreen.out { animation-duration: .2s; animation-timing-function: linear; } }
+.bscreen .inner { display: grid; justify-items: center; gap: 0; max-width: 420px; }
+.bring { --s: 120px; --t: 4px; --v: 70; width: var(--s); height: var(--s); display: grid; place-items: center; position: relative; margin-bottom: 20px; }
+.bring::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(var(--text2) calc(var(--v) * 1%), var(--track) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - var(--t)), #000 calc(100% - var(--t) + .5px));
+  transition: --v .4s; }
+.bring .n { position: relative; display: grid; justify-items: center; line-height: 1; }
+.bring .n b { font: 700 36px/1 Roboto, Arial; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.bring .n small { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.bring .n .ico { width: 40px; height: 40px; fill: var(--text2); }
+.bscreen h4 { font: 700 24px/32px Roboto, Arial; margin: 0 0 8px; text-wrap: balance; }
+.bscreen p { margin: 0; color: var(--text2); font-size: 14px; line-height: 20px; text-wrap: balance; }
+.bscreen .acts { display: grid; gap: 12px; margin-top: 24px; width: 240px; }
+.pillbtn { appearance: none; border: 0; height: 36px; padding: 0 16px; border-radius: 18px; font: 500 14px Roboto, Arial; cursor: pointer; background: var(--tonal); color: var(--text); }
+.pillbtn:hover { background: var(--tonal-h); }
+.pillbtn.inv { background: var(--inv-bg); color: var(--inv-fg); }
+.pillbtn.inv:hover { background: color-mix(in srgb, var(--inv-bg) 85%, var(--base)); }
+.pillbtn.text { background: transparent; }
+.pillbtn.text:hover { background: var(--tonal); }
+.bscreen .today { margin-top: 20px; font-size: 12px; color: var(--text2); }
+
+/* confirm dialog */
+.scrim { position: absolute; inset: 0; grid-template-columns: minmax(0, 1fr); background: rgb(0 0 0 / .5); display: grid; place-items: center; z-index: 40; border-radius: inherit; padding: 16px; animation: fadein .15s ease-out; }
+.dlg { background: var(--menu); color: var(--text); border-radius: 12px; padding: 24px; width: min(400px, 100%); text-align: left; box-shadow: 0 4px 32px rgb(0 0 0 / .3); }
+.dlg h5 { font: 500 18px/24px Roboto, Arial; margin: 0 0 8px; }
+.dlg p { margin: 0; color: var(--text2); font-size: 14px; line-height: 20px; }
+.dlg .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+
+/* toast */
+.toast { position: absolute; left: 24px; bottom: 24px; z-index: 35; display: flex; align-items: center; gap: 16px; background: var(--inv-bg); color: var(--inv-fg); border-radius: 8px; padding: 0 8px 0 16px; min-height: 48px; font-size: 14px; box-shadow: 0 4px 16px rgb(0 0 0 / .3); animation: toastin .25s cubic-bezier(.2,0,0,1); max-width: calc(100% - 48px); }
+.toast button { appearance: none; border: 0; background: transparent; color: var(--blue); font: 500 14px Roboto, Arial; height: 36px; padding: 0 12px; border-radius: 18px; cursor: pointer; }
+.yt:not(.light) .toast button { color: #065fd4; }
+.yt.light .toast button { color: #3ea6ff; }
+@keyframes toastin { from { translate: 0 12px; opacity: 0; } }
+
+/* static mini frames */
+.mini { padding: 10px 12px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 76px; flex-wrap: wrap; }
+.mini.tall { padding-bottom: 44px; align-items: flex-start; padding-top: 16px; }
+.stage { position: relative; height: 420px; overflow: hidden; }
+
+/* ---------- popup ---------- */
+.popup { width: 320px; max-width: 100%; background: var(--menu); color: var(--text); border-radius: 12px; padding: 8px 0; font-size: 14px; }
+.yt.light .popup { box-shadow: 0 0 0 1px var(--line); }
+.popup .hd { display: flex; align-items: center; gap: 10px; padding: 8px 16px 4px; font: 500 16px Roboto, Arial; }
+.popup .hd i { width: 24px; height: 24px; border-radius: 7px; background: var(--red); display: grid; place-items: center; }
+.popup .hd i::after { content: ""; border-left: 7px solid #fff; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; margin-left: 2px; }
+.popup .big { display: flex; align-items: center; gap: 16px; padding: 12px 16px 14px; }
+.popup .bigring { --s: 64px; --t: 4px; --v: 60; width: var(--s); height: var(--s); display: grid; place-items: center; position: relative; flex: none; }
+.popup .bigring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--fill, var(--text)) calc(var(--v) * 1%), var(--track) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - var(--t)), #000 calc(100% - var(--t) + .5px)); }
+.popup .bigring b { position: relative; font: 700 22px/1 Roboto, Arial; font-variant-numeric: tabular-nums; }
+.popup .bigring b small { font-size: .6em; font-weight: 500; opacity: .75; }
+.popup .title { font: 500 18px/24px Roboto, Arial; }
+.popup .sub { font-size: 12px; line-height: 18px; color: var(--text2); }
+.popup hr { border: 0; height: 1px; background: var(--line); margin: 8px 0; }
+.popup .h { font: 500 16px/22px Roboto, Arial; padding: 8px 16px; }
+.popup .item { display: flex; align-items: center; gap: 16px; min-height: 40px; padding: 0 16px; }
+.popup .item .text { flex: 1; }
+.popup .yrow { display: flex; align-items: center; gap: 12px; padding: 4px 16px 8px; }
+.popup .yrow .txt { flex: 1; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 16px 10px; }
+.chip { appearance: none; border: 0; height: 32px; padding: 0 12px; border-radius: 8px; background: var(--tonal); color: var(--text); font: 500 14px Roboto, Arial; cursor: pointer; }
+.chip:hover { background: var(--tonal-h); }
+.sw { appearance: none; width: 36px; height: 14px; border-radius: 7px; background: var(--track); position: relative; flex: none; margin: 0; }
+.sw::after { content: ""; position: absolute; top: -3px; left: -2px; width: 20px; height: 20px; border-radius: 50%; background: #bbb; box-shadow: 0 1px 3px rgb(0 0 0 / .4); }
+.sw.on { background: color-mix(in srgb, var(--blue) 50%, transparent); }
+.sw.on::after { left: 18px; background: var(--blue); }
+
+/* ---------- settings ---------- */
+.settings { padding: 0 0 16px; }
+.s-top { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 24px; font: 700 20px/28px Roboto, Arial; letter-spacing: -.02em; }
+.s-top i { width: 28px; height: 28px; border-radius: 8px; background: var(--red); display: grid; place-items: center; }
+.s-top i::after { content: ""; border-left: 8px solid #fff; border-top: 5px solid transparent; border-bottom: 5px solid transparent; margin-left: 2px; }
+.s-tabs { display: flex; gap: 24px; padding: 0 24px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.s-tabs span { padding: 12px 8px 14px; color: var(--text2); font: 500 16px/22px Roboto, Arial; white-space: nowrap; }
+.s-tabs span.on { color: var(--text); box-shadow: inset 0 -3px 0 var(--text); }
+.s-body { padding: 16px 24px 0; max-width: 760px; }
+.s-sec { font: 500 16px/22px Roboto, Arial; margin: 16px 0 4px; display: flex; align-items: center; gap: 8px; }
+.s-sec .new { font: 500 11px/1 Roboto, Arial; padding: 3px 6px; border-radius: 4px; background: var(--tonal); color: var(--text2); }
+.s-row { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.s-row .t { flex: 1; min-width: 0; }
+.s-row .t b { display: block; font-weight: 500; }
+.s-row .t span { display: block; color: var(--text2); font-size: 14px; line-height: 20px; max-width: 62ch; }
+.s-row.dim { opacity: .55; }
+.select { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--base); font-size: 14px; flex: none; white-space: nowrap; }
+.select::after { content: ""; width: 6px; height: 6px; border-right: 2px solid var(--text2); border-bottom: 2px solid var(--text2); rotate: 45deg; translate: 0 -2px; }
+.chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; align-items: end; height: 150px; margin-top: 12px; }
+.chart div { display: grid; gap: 6px; justify-items: center; align-self: end; }
+.chart div i { width: 100%; max-width: 40px; border-radius: 4px 4px 2px 2px; background: var(--chart); display: block; }
+.chart div.today i { background: var(--red); }
+.chart div span { font-size: 12px; color: var(--text2); }
+.chart div em { font-style: normal; font-size: 12px; font-variant-numeric: tabular-nums; }
+.kpis { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 8px; }
+.kpis div b { display: block; font: 700 24px/32px Roboto, Arial; font-variant-numeric: tabular-nums; }
+.kpis div span { color: var(--text2); font-size: 12px; }
+
+/* demo controls */
+.demo-ctl { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 12px; padding: 12px; background: var(--page-card); border: 1px solid var(--page-line); border-radius: 12px; font-size: 13px; }
+.demo-ctl label { display: inline-flex; align-items: center; gap: 8px; }
+.demo-ctl input[type=range] { width: 160px; accent-color: var(--accent); }
+.demo-ctl select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--page-line); background: var(--page-bg); color: var(--page-fg); }
+.demo-ctl button { appearance: none; border: 1px solid var(--page-line); background: var(--page-bg); color: var(--page-fg); border-radius: 16px; height: 30px; padding: 0 12px; font: 500 12px Roboto, Arial; cursor: pointer; }
+.demo-ctl output { font-variant-numeric: tabular-nums; min-width: 6ch; display: inline-block; }
+.demo-ctl .hint { color: var(--page-muted); font-size: 12px; flex-basis: 100%; }
+
+@media (max-width: 860px) {
+  .page { grid-template-columns: 1fr; }
+  .side { display: none; }
+  .search { display: none; }
+  .mh .mid { justify-content: flex-end; }
+  .create, .mh .end .rb.bell { display: none; }
+}
+@media (max-width: 520px) {
+  .mh { padding: 0 8px; gap: 4px; }
+  .mh .start { gap: 8px; }
+  .logo span { display: none; }
+  .avatar { display: none; }
+  .frame { height: 600px; }
+  .s-body, .s-tabs, .s-top { padding-left: 16px; padding-right: 16px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-timer" viewBox="0 -960 960 960"><path d="M390-860q-13 0-21.5-8.5T360-890q0-13 8.5-21.5T390-920h180q13 0 21.5 8.5T600-890q0 13-8.5 21.5T570-860H390Zm111.5 438.5Q510-430 510-443v-170q0-13-8.5-21.5T480-643q-13 0-21.5 8.5T450-613v170q0 13 8.5 21.5T480-413q13 0 21.5-8.5Zm-161 312Q275-138 226-187t-77.5-114.5Q120-367 120-441t28.5-139.5Q177-646 226-695t114.5-77.5Q406-801 480-801q67 0 126 22.5T711-716l30-30q9-9 21-9t21 9q9 9 9 21t-9 21l-30 30q36 40 61.5 97T840-441q0 74-28.5 139.5T734-187q-49 49-114.5 77.5T480-81q-74 0-139.5-28.5Zm352-119Q780-316 780-441t-87.5-212.5Q605-741 480-741t-212.5 87.5Q180-566 180-441t87.5 212.5Q355-141 480-141t212.5-87.5ZM480-440Z"/></symbol>
+<symbol id="i-coffee" viewBox="0 -960 960 960"><path d="M442-242q-116 0-199-80.04-83-80.05-83-194.96v-263q0-24.75 17.63-42.38Q195.25-840 220-840h529q54.27 0 92.64 37Q880-766 880-712q0 60-37 106t-94 46h-25v43q0 114.91-83 194.96Q558-242 442-242ZM220-620h444v-160H220v160Zm222 318q91 0 156.5-62T664-517v-43H220v43q0 91 65.5 153T442-302Zm282-318h25q33 0 52-28.5t19-63.5q0-29-21-48.5T749-780h-25v160ZM190-120q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h580q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H190Zm252-440Z"/></symbol>
+<symbol id="i-settings" viewBox="0 -960 960 960"><path d="M421-80q-14 0-25-9t-13-23l-15-94q-19-7-40-19t-37-25l-86 40q-14 6-28 1.5T155-226L97-330q-8-13-4.5-27t15.5-23l80-59q-2-9-2.5-20.5T185-480q0-9 .5-20.5T188-521l-80-59q-12-9-15.5-23t4.5-27l58-104q8-13 22-17.5t28 1.5l86 40q16-13 37-25t40-18l15-95q2-14 13-23t25-9h118q14 0 25 9t13 23l15 94q19 7 40.5 18.5T669-710l86-40q14-6 27.5-1.5T804-734l59 104q8 13 4.5 27.5T852-580l-80 57q2 10 2.5 21.5t.5 21.5q0 10-.5 21t-2.5 21l80 58q12 8 15.5 22.5T863-330l-58 104q-8 13-22 17.5t-28-1.5l-86-40q-16 13-36.5 25.5T592-206l-15 94q-2 14-13 23t-25 9H421Zm15-60h88l14-112q33-8 62.5-25t53.5-41l106 46 40-72-94-69q4-17 6.5-33.5T715-480q0-17-2-33.5t-7-33.5l94-69-40-72-106 46q-23-26-52-43.5T538-708l-14-112h-88l-14 112q-34 7-63.5 24T306-642l-106-46-40 72 94 69q-4 17-6.5 33.5T245-480q0 17 2.5 33.5T254-413l-94 69 40 72 106-46q24 24 53.5 41t62.5 25l14 112Zm44-210q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38Zm0-130Z"/></symbol>
+<symbol id="i-top_panel_open" viewBox="0 -960 960 960"><path d="m501-318 89-89q7-7 3.46-16.5T580-433H380q-9.92 0-13.46 9.5Q363-414 370-407l89 89q9 9 21 9t21-9ZM180-120q-24.75 0-42.37-17.63Q120-155.25 120-180v-600q0-24.75 17.63-42.38Q155.25-840 180-840h600q24.75 0 42.38 17.62Q840-804.75 840-780v600q0 24.75-17.62 42.37Q804.75-120 780-120H180Zm600-513v-147H180v147h600Zm-600 60v393h600v-393H180Zm0-60v-147 147Z"/></symbol>
+<symbol id="i-check" viewBox="0 -960 960 960"><path d="m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z"/></symbol>
+<symbol id="i-bedtime" viewBox="0 -960 960 960"><path d="M484-80q-84 0-157.5-32t-128-86.5Q144-253 112-326.5T80-484q0-132 77.5-238T361-868q17-5 31 5t12 27q-7 88 23.5 169.5T521-522q63 63 145 94t170 24q17-2 26.5 13t4.5 32q-40 125-145.5 202T484-80Zm0-60q100 0 182-57t132-145q-90-8-173-41.5T478.5-480Q415-543 382-625.5T341-797q-88 48-144.5 130.5T140-484q0 143.33 100.33 243.67Q340.67-140 484-140Zm-6-340Z"/></symbol>
+<symbol id="i-search" viewBox="0 -960 960 960"><path d="M378-329q-108.16 0-183.08-75Q120-479 120-585t75-181q75-75 181.5-75t181 75Q632-691 632-584.85 632-542 618-502q-14 40-42 75l242 240q9 8.56 9 21.78T818-143q-9 9-22.22 9-13.22 0-21.78-9L533-384q-30 26-69.96 40.5Q423.08-329 378-329Zm-1-60q81.25 0 138.13-57.5Q572-504 572-585t-56.87-138.5Q458.25-781 377-781q-82.08 0-139.54 57.5Q180-666 180-585t57.46 138.5Q294.92-389 377-389Z"/></symbol>
+<symbol id="i-notifications" viewBox="0 -960 960 960"><path d="M190-200q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h50v-304q0-84 49.5-150.5T420-798v-22q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v22q81 17 130.5 83.5T720-564v304h50q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H190Zm290-302Zm0 422q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM300-260h360v-304q0-75-52.5-127.5T480-744q-75 0-127.5 52.5T300-564v304Z"/></symbol>
+<symbol id="i-add" viewBox="0 -960 960 960"><path d="M450-450H230q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h220v-220q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v220h220q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H510v220q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-220Z"/></symbol>
+<symbol id="i-menu" viewBox="0 -960 960 960"><path d="M150-240q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h660q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Zm0-210q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h660q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Zm0-210q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h660q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Z"/></symbol>
+<symbol id="i-mic" viewBox="0 -960 960 960"><path d="M408-453.92q-29-30.91-29-75.08v-251q0-41.67 29.44-70.83Q437.88-880 479.94-880t71.56 29.17Q581-821.67 581-780v251q0 44.17-29 75.08Q523-423 480-423t-72-30.92ZM480-651Zm-30 501v-106q-96-11-166.5-77.5T202-498q-2-12.85 6.59-21.93 8.6-9.07 21.5-9.07 12.91 0 21.41 9t10.5 22q12 81 74.71 132.5Q399.42-314 479.65-314q81.35 0 143.85-51.5T698-498q2-13 10.68-22 8.67-9 21.5-9 12.82 0 21.32 9.07 8.5 9.08 6.5 21.93-11 97-81 164t-167 78v106q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37Zm59.5-346.5Q521-510 521-529v-251q0-17-11.79-28.5T480-820q-17.42 0-29.21 11.5T439-780v251q0 19 11.5 32.5T480-483q18 0 29.5-13.5Z"/></symbol>
+<symbol id="i-play_arrow" viewBox="0 -960 960 960"><path d="M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Zm60-225Zm0 171 269-171-269-171v342Z"/></symbol>
+<symbol id="i-pause" viewBox="0 -960 960 960"><path d="M585-200q-24.75 0-42.37-17.63Q525-235.25 525-260v-440q0-24.75 17.63-42.38Q560.25-760 585-760h115q24.75 0 42.38 17.62Q760-724.75 760-700v440q0 24.75-17.62 42.37Q724.75-200 700-200H585Zm-325 0q-24.75 0-42.37-17.63Q200-235.25 200-260v-440q0-24.75 17.63-42.38Q235.25-760 260-760h115q24.75 0 42.38 17.62Q435-724.75 435-700v440q0 24.75-17.62 42.37Q399.75-200 375-200H260Zm325-60h115v-440H585v440Zm-325 0h115v-440H260v440Zm0-440v440-440Zm325 0v440-440Z"/></symbol>
+<symbol id="i-close" viewBox="0 -960 960 960"><path d="M480-438 270-228q-9 9-21 9t-21-9q-9-9-9-21t9-21l210-210-210-210q-9-9-9-21t9-21q9-9 21-9t21 9l210 210 210-210q9-9 21-9t21 9q9 9 9 21t-9 21L522-480l210 210q9 9 9 21t-9 21q-9 9-21 9t-21-9L480-438Z"/></symbol>
+<symbol id="i-schedule" viewBox="0 -960 960 960"><path d="M513-492v-171q0-13-8.5-21.5T483-693q-13 0-21.5 8.5T453-663v183q0 6 2 11t6 10l144 149q9 10 22.5 9.5T650-310q9-9 9-22t-9-22L513-492ZM480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-82 31.5-155t86-127.5Q252-817 325-848.5T480-880q82 0 155 31.5t127.5 86Q817-708 848.5-635T880-480q0 82-31.5 155t-86 127.5Q708-143 635-111.5T480-80Zm0-400Zm0 340q140 0 240-100t100-240q0-140-100-240T480-820q-140 0-240 100T140-480q0 140 100 240t240 100Z"/></symbol>
+
+</svg>
+
+<div class="wrap">
+  <header class="doc">
+    <span class="k">ShortFence · proposal</span>
+    <h1>YouTube time and Take a break</h1>
+    <p>A session timer in YouTube's top bar, next to the Shorts counter, with a gentle "Take a break" button. Choosing a break pauses YouTube in every tab for 15 min, 30 min, 1 hour, 2 hours or the rest of today. It's built from the same YouTube parts as the rest of ShortFence: tonal pills, the 300px menu, the ring, and a full-screen <code>&lt;dialog&gt;</code>.</p>
+  </header>
+
+  <div class="toolbar" role="group" aria-label="Mockup theme">
+    <span class="lbl">YouTube theme</span>
+    <div class="seg-ctl" id="themeCtl">
+      <button type="button" data-yt="dark" aria-pressed="true">Dark</button>
+      <button type="button" data-yt="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+
+  <!-- 1. Prototype -->
+  <section class="sec" id="proto">
+    <span class="k">1 · Interactive prototype</span>
+    <h2>Try the whole flow</h2>
+    <p>Drag the session length past the 30-minute threshold to see "Take a break" grow. Click the timer to see your time, or click the cup to pick a break. In this demo, one second counts as one minute of the break.</p>
+    <div class="yt framed frame" id="protoFrame">
+      <div class="mh">
+        <div class="start"><button class="rb" aria-label="Guide"><svg class="ico"><use href="#i-menu"/></svg></button><span class="logo"><i></i><span>YouTube</span></span></div>
+        <div class="mid"><div class="search"><span>Search</span><b><svg class="ico"><use href="#i-search"/></svg></b></div><button class="rb filled" aria-label="Voice search"><svg class="ico"><use href="#i-mic"/></svg></button></div>
+        <div class="end">
+          <span class="create"><svg class="ico"><use href="#i-add"/></svg>Create</span>
+          <span class="tpill" id="tpill">
+            <button class="t-half" id="tHalf" aria-haspopup="menu"><svg class="ico s20"><use href="#i-timer"/></svg><span id="tLabel">12 min</span></button>
+            <button class="c-half" id="cHalf" aria-haspopup="menu" aria-label="Take a break"><svg class="ico s20"><use href="#i-coffee"/></svg><span class="lab">Take a break</span></button>
+          </span>
+          <span class="spill"><span class="mring" style="--v:60"></span>3 / 5</span>
+          <button class="rb bell" aria-label="Notifications"><svg class="ico"><use href="#i-notifications"/></svg></button>
+          <span class="avatar"></span>
+        </div>
+      </div>
+      <div class="page">
+        <div>
+          <div class="player"><span class="pbtn" id="playIco"><svg class="ico" style="width:36px;height:36px"><use href="#i-pause"/></svg></span><span class="state" id="playState">Playing</span><span class="bar"><i></i></span></div>
+          <div class="skel" style="width:70%;height:18px;margin-top:14px"></div>
+          <div class="skel" style="width:40%"></div>
+        </div>
+        <div class="side">
+          <div class="thumb"><i></i><div><div class="skel"></div><div class="skel"></div></div></div>
+          <div class="thumb"><i></i><div><div class="skel"></div><div class="skel"></div></div></div>
+          <div class="thumb"><i></i><div><div class="skel"></div><div class="skel"></div></div></div>
+          <div class="thumb"><i></i><div><div class="skel"></div><div class="skel"></div></div></div>
+        </div>
+      </div>
+      <div class="pop" id="popTimer" hidden></div>
+      <div class="pop" id="popBreak" hidden></div>
+      <div id="bslot"></div>
+      <div id="toastSlot"></div>
+    </div>
+    <div class="demo-ctl">
+      <label>Session length <input type="range" id="mins" min="0" max="150" value="12"> <output id="minsOut">12 min</output></label>
+      <label>Suggest a break after
+        <select id="thr"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="never">Never</option></select>
+      </label>
+      <label>Grown CTA style
+        <select id="variant"><option value="A">A · label inside the pill</option><option value="B">B · inverse pill</option></select>
+      </label>
+      <button type="button" id="skip">Skip to end of break</button>
+      <span class="hint">Tip: the break screen covers every YouTube tab. "End break early" asks for one confirmation, and the video stays paused when you come back.</span>
+    </div>
+  </section>
+
+  <!-- 2. Pill states -->
+  <section class="sec">
+    <span class="k">2 · Top bar</span>
+    <h2>How the pill changes over a session</h2>
+    <p>The timer shows minutes only and updates once a minute, written the way YouTube writes durations. The cup is always one click away. It only grows a label once the session passes your <b>suggestion threshold</b>.</p>
+    <div class="grid" id="pillStates"></div>
+  </section>
+
+  <!-- 3. Menus -->
+  <section class="sec">
+    <span class="k">3 · Menus</span>
+    <h2>One menu per half</h2>
+    <p>Both use the existing 300px ShortFence menu. The timer half opens your time. The cup opens the break lengths, and each one shows when it ends, so you never have to do the math.</p>
+    <div class="grid" id="menus"></div>
+  </section>
+
+  <!-- 4. Break screen -->
+  <section class="sec">
+    <span class="k">4 · Break screen</span>
+    <h2>Calm, grey and honest</h2>
+    <p>Same layout as the limit screen, but the ring is neutral grey: red stays reserved for the Shorts quota (the Three Meanings Rule). There's no guilt copy and no streaks, and one confirmation stands between you and ending early.</p>
+    <div class="grid" id="breakStates"></div>
+  </section>
+
+  <!-- 5. Popup -->
+  <section class="sec">
+    <span class="k">5 · Toolbar popup</span>
+    <h2>Popup: a new "YouTube" block</h2>
+    <p>The same flow, for when YouTube isn't the tab in front. "Take a break" opens a row of chips instead of a menu.</p>
+    <div class="grid" id="popups"></div>
+  </section>
+
+  <!-- 6. Settings -->
+  <section class="sec">
+    <span class="k">6 · Settings page</span>
+    <h2>Limit &amp; rules gets a "YouTube time" section, Activity gets a chart</h2>
+    <p>Two settings in total. The 10-minute away gap is fixed and explained rather than offered as a setting.</p>
+    <div class="grid" id="settings" style="grid-template-columns:1fr"></div>
+  </section>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const icon = (n, c = "ico") => `<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const BASE_MIN = 15 * 60 + 30; // mocked "now": 3:30 PM
+const clock = m => { m = ((m % 1440) + 1440) % 1440; let h = Math.floor(m / 60), mm = m % 60; const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return `${h}:${String(mm).padStart(2, "0")} ${ap}`; };
+const fmt = m => { m = Math.max(0, Math.round(m)); if (m < 60) return `${m} min`; const h = Math.floor(m / 60), r = m % 60; return r ? `${h} hr ${r} min` : `${h} hr`; };
+const TODAY_BEFORE = 37; // earlier sessions today
+const BREAKS = [[15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [120, "2 hours"], ["today", "Rest of today"]];
+const MIDNIGHT = 1440 - BASE_MIN;
+
+/* ---------- builders shared by prototype and statics ---------- */
+function timerPill({ mins, grown, variant = "A", tip = false, interactive = false }) {
+  return `<span class="tpill ${grown ? "grown" : ""} v${variant}">
+    <button class="t-half" ${interactive ? 'id="tHalf"' : 'tabindex="-1"'}>${icon("timer", "ico s20")}<span>${fmt(mins)}</span></button>
+    <button class="c-half" aria-label="Take a break" ${interactive ? "" : 'tabindex="-1"'}>${icon("coffee", "ico s20")}<span class="lab">Take a break</span>${tip ? '<span class="tip">Take a break</span>' : ""}</button>
+  </span>`;
+}
+const shortsPill = (n = 3, l = 5) => `<span class="spill"><span class="mring" style="--v:${n / l * 100};${l - n === 1 ? "--fill:var(--amber)" : ""}"></span>${n} / ${l}</span>`;
+
+function timerMenu(mins) {
+  return `<div class="menu" role="menu">
+    <div class="m-head"><span class="m-badge">${icon("timer")}</span><div><div class="m-title">${fmt(mins)} this session</div><div class="m-sub">Started ${clock(BASE_MIN - mins)} · counts only while YouTube is in front</div></div></div>
+    <div class="m-sep"></div>
+    <div class="stat-row"><span>Today on YouTube</span><span>${fmt(mins + TODAY_BEFORE)}</span></div>
+    <div class="stat-row"><span>Sessions today</span><span>3</span></div>
+    <div class="m-note">A session ends after 10 min away from YouTube.</div>
+    <div class="m-sep"></div>
+    <button class="m-item" data-open-break>${icon("coffee")}<span class="grow">Take a break…</span></button>
+    <button class="m-item">${icon("top_panel_open")}<span class="grow">Timer in top bar</span>${icon("check", "ico chk")}</button>
+    <button class="m-item">${icon("settings")}<span class="grow">Settings &amp; history</span></button>
+  </div>`;
+}
+function breakMenu(hover = -1) {
+  return `<div class="menu" role="menu" style="width:280px">
+    <div class="m-h" style="padding-bottom:0">Take a break</div>
+    <div class="m-note">YouTube pauses in every tab. You can end it early.</div>
+    ${BREAKS.map(([v, l], i) => `<button class="m-item ${i === hover ? "hover" : ""}" data-break="${v}">${icon(v === "today" ? "bedtime" : "schedule")}<span class="grow">${l}</span><span class="meta">until ${clock(BASE_MIN + (v === "today" ? MIDNIGHT : v))}</span></button>`).join("")}
+  </div>`;
+}
+function breakScreen({ total, left, isToday, confirm = false, interactive = false }) {
+  const v = Math.max(0, Math.min(100, left / total * 100));
+  const until = clock(BASE_MIN + (isToday ? MIDNIGHT : total));
+  let num;
+  if (isToday) num = `${icon("bedtime")}<small>until tomorrow</small>`;
+  else if (left >= 60) num = `<b>${Math.floor(left / 60)}:${String(Math.round(left % 60)).padStart(2, "0")}</b><small>hr left</small>`;
+  else num = `<b>${Math.max(1, Math.ceil(left))}</b><small>min left</small>`;
+  const h = isToday ? "That's YouTube for today" : "You're on a break";
+  const p = isToday
+    ? `YouTube is paused in every tab until ${until}.<br>See you tomorrow.`
+    : `YouTube is paused in every tab until ${until}.<br>Your session timer starts fresh when you're back.`;
+  const dlg = confirm ? `<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+      <h5 id="dlgT">End your break?</h5>
+      <p>${isToday ? "Your break was set for the rest of today." : `You still have ${fmt(Math.ceil(left))} left.`} YouTube will open again in every tab, and your session timer will start from 0.</p>
+      <div class="row"><button class="pillbtn text" data-act="end-now">End break</button><button class="pillbtn inv" data-act="keep" ${interactive ? "autofocus" : ""}>Keep my break</button></div>
+    </div></div>` : "";
+  return `<div class="bscreen" role="dialog" aria-modal="true" aria-label="Break">
+    <div class="inner">
+      <div class="bring" style="--v:${v}"><span class="n">${num}</span></div>
+      <h4>${h}</h4>
+      <p>${p}</p>
+      <div class="acts"><button class="pillbtn" data-act="end-early">End break early</button></div>
+      <div class="today">Today on YouTube: ${fmt(TODAY_BEFORE + 41)}</div>
+    </div>
+  </div>${dlg}`;
+}
+const toast = (msg) => `<div class="toast" role="status"><span>${msg}</span><button data-act="dismiss">Dismiss</button></div>`;
+
+/* ---------- prototype ---------- */
+const S = { mins: 12, thr: 30, variant: "A", brk: null, timer: null };
+const frame = $("#protoFrame");
+function grown() { return S.thr !== "never" && S.mins >= S.thr; }
+function paintPill() {
+  const p = $("#tpill");
+  p.className = `tpill v${S.variant} ${grown() ? "grown" : ""}`;
+  $("#tLabel").textContent = fmt(S.mins);
+  $("#tHalf").setAttribute("aria-label", `Session timer: ${fmt(S.mins)}`);
+  $("#minsOut").textContent = fmt(S.mins);
+}
+function placePop(pop, anchor) {
+  const fr = frame.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
+  pop.hidden = false;
+  const w = pop.firstElementChild.offsetWidth;
+  let left = ar.right - fr.left - w;
+  left = Math.max(8, Math.min(left, fr.width - w - 8));
+  pop.style.left = left + "px";
+  pop.style.top = (ar.bottom - fr.top + 4) + "px";
+}
+function closePops() { $("#popTimer").hidden = true; $("#popBreak").hidden = true; }
+function openTimerMenu() { closePops(); $("#popTimer").innerHTML = timerMenu(S.mins); placePop($("#popTimer"), $("#tHalf")); }
+function openBreakMenu() { closePops(); $("#popBreak").innerHTML = breakMenu(); placePop($("#popBreak"), $("#cHalf")); $("#popBreak .m-item")?.focus(); }
+$("#tHalf").addEventListener("click", e => { e.stopPropagation(); $("#popTimer").hidden ? openTimerMenu() : closePops(); });
+$("#cHalf").addEventListener("click", e => { e.stopPropagation(); $("#popBreak").hidden ? openBreakMenu() : closePops(); });
+frame.addEventListener("click", e => {
+  const t = e.target.closest("[data-break],[data-open-break],[data-act]");
+  if (!t) { if (!e.target.closest(".pop")) closePops(); return; }
+  e.stopPropagation();
+  if (t.dataset.openBreak !== undefined) return openBreakMenu();
+  if (t.dataset.break) return startBreak(t.dataset.break);
+  const a = t.dataset.act;
+  if (a === "end-early") { S.brk.confirm = true; renderBreak(); $("#bslot [data-act=keep]")?.focus(); }
+  else if (a === "keep") { S.brk.confirm = false; renderBreak(); }
+  else if (a === "end-now") endBreak(true);
+  else if (a === "dismiss") $("#toastSlot").innerHTML = "";
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closePops(); if (S.brk?.confirm) { S.brk.confirm = false; renderBreak(); } } });
+function setPlaying(on) {
+  $("#playIco").innerHTML = icon(on ? "pause" : "play_arrow").replace('class="ico"', 'class="ico" style="width:36px;height:36px"');
+  $("#playState").textContent = on ? "Playing" : "Paused";
+}
+function startBreak(v) {
+  closePops();
+  const isToday = v === "today";
+  const total = isToday ? MIDNIGHT : Number(v);
+  S.brk = { total, left: total, isToday, confirm: false };
+  setPlaying(false);
+  $("#toastSlot").innerHTML = "";
+  renderBreak();
+  clearInterval(S.timer);
+  S.timer = setInterval(() => { if (!S.brk || S.brk.confirm) return; S.brk.left -= 1; if (S.brk.left <= 0) endBreak(false); else renderBreak(); }, 1000);
+}
+function renderBreak() { $("#bslot").innerHTML = S.brk ? breakScreen({ ...S.brk, interactive: true }) : ""; }
+function endBreak(early) {
+  clearInterval(S.timer);
+  const scr = $("#bslot .bscreen");
+  $("#bslot .scrim")?.remove();
+  S.brk = null;
+  S.mins = 0; $("#mins").value = 0; paintPill();
+  const done = () => { $("#bslot").innerHTML = ""; $("#toastSlot").innerHTML = toast(early ? "Break ended. Your session timer starts from 0." : "Break's over. Welcome back."); };
+  if (scr) { scr.classList.add("out"); setTimeout(done, 250); } else done();
+}
+$("#skip").addEventListener("click", () => { if (S.brk) endBreak(false); });
+$("#mins").addEventListener("input", e => { S.mins = +e.target.value; paintPill(); closePops(); });
+$("#thr").addEventListener("change", e => { S.thr = e.target.value === "never" ? "never" : +e.target.value; paintPill(); });
+$("#variant").addEventListener("change", e => { S.variant = e.target.value; paintPill(); });
+paintPill();
+
+/* ---------- statics ---------- */
+const cell = (k, h, d, body, cap = "") => `<div class="cell"><span class="k">${k}</span><h3>${h}</h3><p class="d">${d}</p>${body}${cap ? `<div class="cap">${cap}</div>` : ""}</div>`;
+const yt = (inner, cls = "") => `<div class="yt framed ${cls}">${inner}</div>`;
+
+$("#pillStates").innerHTML = [
+  cell("State 1", "Session start", "A quiet clock and a cup icon. Nothing asks for attention.",
+    yt(`<div class="mini">${timerPill({ mins: 2 })}${shortsPill()}</div>`)),
+  cell("State 1 · hover", "Cup on hover", "YouTube's own tooltip names the action, so the icon is never a mystery.",
+    yt(`<div class="mini tall">${timerPill({ mins: 18, tip: true })}${shortsPill()}</div>`)),
+  cell("State 2 · option A", "Past the threshold: label inside", "The cup slides open to show \"Take a break\". Same grey pill, no colour change. This is the quietest option.",
+    yt(`<div class="mini">${timerPill({ mins: 34, grown: true, variant: "A" })}${shortsPill()}</div>`)),
+  cell("State 2 · option B", "Past the threshold: inverse pill", "The CTA splits into a filled pill like YouTube's Subscribe button. Easier to notice, but still just a button.",
+    yt(`<div class="mini">${timerPill({ mins: 72, grown: true, variant: "B" })}${shortsPill(4, 5)}</div>`)),
+  cell("Edge", "Shorts counter turned off", "The timer stands on its own. It has its own switch, \"Timer in top bar\".",
+    yt(`<div class="mini">${timerPill({ mins: 134, grown: true, variant: "A" })}</div>`)),
+  cell("Edge", "Threshold set to Never", "The cup stays an icon for the whole session, and a break is still one click away.",
+    yt(`<div class="mini">${timerPill({ mins: 95 })}${shortsPill()}</div>`)),
+].join("");
+
+$("#menus").innerHTML = [
+  cell("Timer half", "Your time", "This session's time is the headline. Today's total is secondary, so nothing reads like a scolding total.",
+    yt(`<div style="padding:16px;display:flex;justify-content:center">${timerMenu(23)}</div>`)),
+  cell("Cup half", "Break lengths", "Five choices, each with its end time. Hovering one highlights its row.",
+    yt(`<div style="padding:16px;display:flex;justify-content:center">${breakMenu(1)}</div>`)),
+].join("");
+
+$("#breakStates").innerHTML = [
+  cell("Timed break", "30-minute break, 13 min left", "The grey ring empties as time passes. Under an hour it shows minutes; over an hour, h:mm.",
+    yt(`<div class="stage">${breakScreen({ total: 30, left: 13 })}</div>`)),
+  cell("Rest of today", "Done for today", "A moon instead of a countdown, because \"7:49 left\" would feel like a sentence.",
+    yt(`<div class="stage">${breakScreen({ total: MIDNIGHT, left: MIDNIGHT - 20, isToday: true })}</div>`)),
+  cell("End early", "One honest confirmation", "\"Keep my break\" is the filled default and gets focus, so pressing Enter keeps the break.",
+    yt(`<div class="stage">${breakScreen({ total: 30, left: 13, confirm: true })}</div>`)),
+  cell("After", "Break's over toast", "The screen fades and the video stays paused. A YouTube-style toast says the break is over.",
+    yt(`<div class="stage" style="height:200px"><div class="page" style="grid-template-columns:1fr"><div class="player" style="max-height:150px;aspect-ratio:auto;height:150px"><span class="pbtn">${icon("play_arrow")}</span><span class="state">Paused</span><span class="bar"><i></i></span></div></div>${toast("Break's over. Welcome back.")}</div>`)),
+].join("");
+
+const popTop = `<div class="hd"><i></i>ShortFence</div>
+  <div class="big"><span class="bigring" style="--v:60;--fill:var(--red)"><b>3<small>/5</small></b></span><div><div class="title">2 Shorts left</div><div class="sub">Resets 12:00 AM</div></div></div><hr>`;
+const popBottom = `<hr>
+  <div class="item">${icon("top_panel_open")}<span class="text">Counter in top bar</span><span class="sw on"></span></div>
+  <div class="item">${icon("timer")}<span class="text">Timer in top bar</span><span class="sw on"></span></div>
+  <hr><div class="item">${icon("settings")}<span class="text">Settings &amp; history</span></div>`;
+$("#popups").innerHTML = [
+  cell("Normal", "Timer and break button", "Your time sits under the Shorts ring.",
+    yt(`<div style="padding:16px;display:flex;justify-content:center"><div class="popup">${popTop}
+      <div class="h">YouTube</div>
+      <div class="yrow">${icon("timer")}<div class="txt"><div>23 min this session</div><div class="sub">1 hr today</div></div><button class="pillbtn">Take a break</button></div>
+      ${popBottom}</div></div>`)),
+  cell("Picking", "Chips instead of a menu", "Clicking \"Take a break\" opens one row of choices. The popup is small, so this avoids a menu nested in a menu.",
+    yt(`<div style="padding:16px;display:flex;justify-content:center"><div class="popup">${popTop}
+      <div class="h">YouTube</div>
+      <div class="yrow">${icon("timer")}<div class="txt"><div>23 min this session</div><div class="sub">Pick a break length</div></div><button class="pillbtn text">Cancel</button></div>
+      <div class="chips"><button class="chip">15 min</button><button class="chip">30 min</button><button class="chip">1 hr</button><button class="chip">2 hr</button><button class="chip">Rest of today</button></div>
+      ${popBottom}</div></div>`)),
+  cell("On a break", "Countdown and End break", "\"End break\" opens the same confirmation as the break screen.",
+    yt(`<div style="padding:16px;display:flex;justify-content:center"><div class="popup">${popTop}
+      <div class="h">YouTube</div>
+      <div class="yrow">${icon("coffee")}<div class="txt"><div>On a break</div><div class="sub">13 min left · until 3:45 PM</div></div><button class="pillbtn text">End break</button></div>
+      ${popBottom}</div></div>`)),
+].join("");
+
+const days = [["Thu", 52], ["Fri", 95], ["Sat", 140], ["Sun", 118], ["Mon", 41], ["Tue", 66], ["Today", 60]];
+const maxD = Math.max(...days.map(d => d[1]));
+$("#settings").innerHTML = [
+  cell("Limit & rules tab", "New \"YouTube time\" section", "Placed below the Shorts rules. Each change saves immediately, like the rest of the page.",
+    yt(`<div class="settings"><div class="s-top"><i></i>ShortFence</div>
+      <div class="s-tabs"><span class="on">Limit &amp; rules</span><span>Activity</span><span>Data &amp; privacy</span></div>
+      <div class="s-body">
+        <div class="s-sec">YouTube time <span class="new">New</span></div>
+        <div class="s-row"><div class="t"><b>Show YouTube timer</b><span>A timer in YouTube's top bar for this session. Only time when YouTube is the window you're using counts.</span></div><span class="sw on"></span></div>
+        <div class="s-row"><div class="t"><b>Suggest a break after</b><span>After this long, "Take a break" grows a label. Nothing is blocked unless you start a break.</span></div><span class="select">30 min</span></div>
+        <div class="s-row" style="border-bottom:0"><div class="t"><span>A session ends after 10 minutes away from YouTube, or when you take a break. During a break YouTube is paused in every tab, and you can end it early.</span></div></div>
+      </div></div>`)),
+  cell("Activity tab", "YouTube time, last 7 days", "Next to the existing Shorts chart. Past days are grey and today is red: data in red, per the design rules.",
+    yt(`<div class="settings"><div class="s-top"><i></i>ShortFence</div>
+      <div class="s-tabs"><span>Limit &amp; rules</span><span class="on">Activity</span><span>Data &amp; privacy</span></div>
+      <div class="s-body">
+        <div class="s-sec">YouTube time</div>
+        <div class="kpis"><div><b>1 hr</b><span>Today so far</span></div><div><b>1 hr 22 min</b><span>Daily average, 7 days</span></div></div>
+        <div class="chart">${days.map(([d, m], i) => `<div class="${i === 6 ? "today" : ""}"><em>${fmt(m).replace(" min", "m").replace(" hr", "h")}</em><i style="height:${Math.round(m / maxD * 100)}px"></i><span>${d}</span></div>`).join("")}</div>
+      </div></div>`)),
+].join("");
+
+/* ---------- theme toggle for all YouTube frames ---------- */
+$("#themeCtl").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const light = b.dataset.yt === "light";
+  document.querySelectorAll("#themeCtl button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  document.querySelectorAll(".yt").forEach(el => el.classList.toggle("light", light));
+});
+</script>
+</body>
+</html>

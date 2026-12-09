@@ -138,8 +138,11 @@ export async function clearHistory(): Promise<{ ok: true }> {
   });
 }
 
-export async function exportJson(): Promise<{ json: string }> {
-  return withState(async (state) => ({ json: exportStateJson(state) }));
+/** `extra` adds data kept outside the main state (YouTube time) to the file. */
+export async function exportJson(extra: Record<string, unknown> = {}): Promise<{ json: string }> {
+  return withState(async (state) => ({
+    json: Object.keys(extra).length ? JSON.stringify({ ...state, ...extra }, null, 2) : exportStateJson(state),
+  }));
 }
 
 export async function exportCsv(): Promise<{ csv: string }> {

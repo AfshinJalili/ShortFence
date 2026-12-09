@@ -17,9 +17,10 @@ popup / settings page          ── read and change settings and history
 
 - `quota.ts`: every read and write of the stored state, serialized through an async mutex (`src/shared/mutex.ts`) so several YouTube tabs can't race. Access checks, counting, settings, export and clearing all live here.
 - `badge.ts`: the toolbar badge (Shorts left; grey, amber on the last one, red when out).
+- `youtube-time.ts`: YouTube time and breaks (see [GLOSSARY.md](../GLOSSARY.md)). Stored under its own key, `shortfence_ytime`, with its own mutex, so the frequent timer writes don't wake listeners of the main state. The pure logic (crediting reported time, sessions, breaks, views) is in `src/shared/youtube-time.ts`.
 - `index.ts`: the message router.
 
-State is one object in `storage.local` under `shortfence_state`: settings plus counted Shorts grouped by local date (`src/shared/storage.ts`, `src/shared/types.ts`). Day keys use the local calendar date, and the allowance resets at local midnight.
+The Shorts state is one object in `storage.local` under `shortfence_state`: settings plus counted Shorts grouped by local date (`src/shared/storage.ts`, `src/shared/types.ts`). Day keys use the local calendar date, and the allowance resets at local midnight.
 
 ### Content script (`src/content/`)
 
@@ -37,7 +38,8 @@ Runs at `document_start` on `www.youtube.com`.
 | `counter.ts` | The counters: the ring button docked above Like and the top-bar pill, their menus, and the count-up animation. Re-docks every 700ms because YouTube re-renders constantly, and falls back to a floating button if the Like button can't be found. |
 | `menu.ts` | A reusable popup menu (see below). |
 | `modals.ts` | The limit screen (`<dialog>`) and the screen-reader announcement when a Short is counted. |
-| `yt-theme.ts` | All in-page CSS, the quota ring, and animation helpers. Colors come from YouTube's own `--yt-spec-*` variables, so YouTube's light and dark themes just work. |
+| `youtube-time.ts` | YouTube time: reports in-front time to the background every 15 seconds (only while the tab is visible and focused), draws the session timer pill and its two menus in the top bar, and shows the break screen, its "End your break?" confirmation and the "Break's over" toast. Breaks reach every tab through `storage.onChanged`. |
+| `yt-theme.ts` | All in-page CSS, the quota ring, and animation helpers. Colors come from YouTube's own variables (`--yt-sys-color-baseline--*`, then the older `--yt-spec-*`), with fallbacks that follow `html[dark]`, so YouTube's light and dark themes just work. |
 
 ### Popup and settings (`src/popup/`, `src/options/`)
 

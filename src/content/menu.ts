@@ -13,7 +13,7 @@ export type MenuEntry =
   | { kind: "note"; text: string }
   | { kind: "group"; label: string; items: MenuEntry[] }
   | { kind: "link"; href: string; text: string; meta?: string; icon?: SVGElement; newTab?: boolean }
-  | { kind: "command"; text: string; icon?: SVGElement; run: () => void }
+  | { kind: "command"; text: string; meta?: string; icon?: SVGElement; run: () => void }
   | { kind: "check"; text: string; icon?: SVGElement; checked: boolean; onChange: (checked: boolean) => void };
 
 export type Menu = {
@@ -218,9 +218,15 @@ function renderItem(entry: MenuEntry, closeMenu: () => void): Node[] {
       b.type = "button";
       if (entry.icon) b.append(entry.icon);
       b.append(textSpan(entry.text));
+      if (entry.meta) {
+        const meta = document.createElement("span");
+        meta.className = "sf-m-meta";
+        meta.textContent = entry.meta;
+        b.append(meta);
+      }
       b.addEventListener("click", () => {
-        entry.run();
         closeMenu();
+        entry.run();
       });
       return [b];
     }

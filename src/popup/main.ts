@@ -2,9 +2,10 @@ import "@shared/browser-polyfill";
 import { PRODUCT_NAME } from "@shared/brand";
 import { formatResetTime } from "@shared/date";
 import { sendMessage } from "@shared/messages";
-import { hydrateIcons } from "@shared/icons";
+import { hydrateIcons, iconSvg } from "@shared/icons";
 import { ensureSwitchSupport } from "@shared/switch-support";
-import type { Settings } from "@shared/types";
+import type { BreakLength, Settings, YouTubeTimeView } from "@shared/types";
+import { formatClock, formatMinutes, isBreakLength } from "@shared/youtube-time";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T | null;
@@ -22,6 +23,15 @@ const navToggle = $<HTMLInputElement>("nav-toggle");
 const pillToggle = $<HTMLInputElement>("pill-toggle");
 const limitInput = $<HTMLInputElement>("limit-input");
 const openOptions = $("open-options");
+const timerToggle = $<HTMLInputElement>("timer-toggle");
+const ytIcon = document.getElementById("yt-icon") as unknown as SVGSVGElement | null;
+const ytMain = $("yt-main");
+const ytSub = $("yt-sub");
+const ytAction = $<HTMLButtonElement>("yt-action");
+const ytChips = $("yt-chips");
+const ytConfirm = $("yt-confirm");
+const ytEnd = $<HTMLButtonElement>("yt-end");
+const ytKeep = $<HTMLButtonElement>("yt-keep");
 
 if (productName) productName.textContent = PRODUCT_NAME;
 hydrateIcons();
@@ -72,6 +82,10 @@ async function load(): Promise<void> {
     }
     if (navToggle) navToggle.checked = summary.disableFeedNavigation;
     if (pillToggle) pillToggle.checked = summary.showMastheadCounter;
+    if (timerToggle) {
+      const settings = await sendMessage({ type: "GET_SETTINGS" });
+      timerToggle.checked = settings.showYouTubeTimer;
+    }
     if (limitInput && document.activeElement !== limitInput) limitInput.value = String(limit);
 
     if (recentList) {
@@ -114,6 +128,7 @@ function save(settings: Partial<Settings>): void {
 
 navToggle?.addEventListener("change", () => save({ disableFeedNavigation: navToggle.checked }));
 pillToggle?.addEventListener("change", () => save({ showMastheadCounter: pillToggle.checked }));
+timerToggle?.addEventListener("change", () => save({ showYouTubeTimer: timerToggle.checked }));
 limitInput?.addEventListener("change", () => {
   const n = Number(limitInput.value);
   if (Number.isFinite(n)) save({ dailyLimit: n });
@@ -124,5 +139,117 @@ openOptions?.addEventListener("click", () => {
   window.close();
 });
 
+// ---------- YouTube time ----------
+
+let ytView: YouTubeTimeView | null = null;
+let ytMode: "idle" | "picking" | "confirming" = "idle";
+let ytIconName = "";
+
+function setYtIcon(name: "timer" | "coffee"): void {
+  if (!ytIcon || ytIconName === name) return;
+  ytIconName = name;
+  const fresh = iconSvg(name, "ico");
+  ytIcon.replaceChildren(...fresh.childNodes);
+  ytIcon.setAttribute("viewBox", fresh.getAttribute("viewBox") ?? "");
+}
+
+function renderYouTubeTime(): void {
+  if (!ytView || !ytMain || !ytSub || !ytAction || !ytChips || !ytConfirm) return;
+  const now = Date.now();
+  const onBreak = ytView.onBreak && ytView.breakUntil !== null && now < ytView.breakUntil;
+  if (!onBreak && ytMode === "confirming") ytMode = "idle";
+  if (onBreak && ytMode === "picking") ytMode = "idle";
+
+  if (onBreak && ytView.breakUntil !== null) {
+    setYtIcon("coffee");
+    const until = formatClock(ytView.breakUntil);
+    ytMain.textContent = "On a break";
+    ytSub.textContent =
+      ytView.breakKind === "today"
+        ? `Until ${until}`
+        : `${formatMinutes(Math.max(1, Math.ceil((ytView.breakUntil - now) / 60_000)) * 60)} left · until ${until}`;
+    ytAction.textContent = "End break";
+    ytAction.classList.add("text");
+    ytAction.hidden = ytMode === "confirming";
+    ytAction.removeAttribute("aria-expanded");
+  } else {
+    setYtIcon("timer");
+    // Time since the last report isn't known here; a session that lapsed reads as 0.
+    ytMain.textContent = `${formatMinutes(ytView.sessionSeconds)} this session`;
+    ytSub.textContent =
+      ytMode === "picking" ? "Pick a break length" : `${formatMinutes(ytView.todaySeconds)} today`;
+    ytAction.textContent = ytMode === "picking" ? "Cancel" : "Take a break";
+    ytAction.classList.toggle("text", ytMode === "picking");
+    ytAction.hidden = false;
+    ytAction.setAttribute("aria-expanded", String(ytMode === "picking"));
+  }
+  ytChips.hidden = ytMode !== "picking";
+  ytConfirm.hidden = ytMode !== "confirming";
+}
+
+function applyYouTubeTime(view: YouTubeTimeView): void {
+  ytView = view;
+  renderYouTubeTime();
+}
+
+async function loadYouTubeTime(): Promise<void> {
+  try {
+    applyYouTubeTime(await sendMessage({ type: "GET_YT_TIME" }));
+  } catch (error) {
+    showError(error instanceof Error ? error.message : "Could not load YouTube time.");
+  }
+}
+
+ytAction?.addEventListener("click", () => {
+  if (ytView?.onBreak) {
+    ytMode = "confirming";
+    renderYouTubeTime();
+    ytKeep?.focus();
+    return;
+  }
+  ytMode = ytMode === "picking" ? "idle" : "picking";
+  renderYouTubeTime();
+  if (ytMode === "picking") ytChips?.querySelector<HTMLButtonElement>("button")?.focus();
+});
+
+ytChips?.addEventListener("click", (event) => {
+  const chip = (event.target as Element).closest<HTMLButtonElement>("[data-length]");
+  if (!chip) return;
+  const raw = chip.dataset.length;
+  const length = raw === "today" ? "today" : Number(raw);
+  if (!isBreakLength(length)) return;
+  ytMode = "idle";
+  void sendMessage({ type: "START_BREAK", length: length as BreakLength })
+    .then(applyYouTubeTime)
+    .then(() => ytAction?.focus())
+    .catch((error) => showError(error instanceof Error ? error.message : "Couldn't start the break."));
+});
+
+ytKeep?.addEventListener("click", () => {
+  ytMode = "idle";
+  renderYouTubeTime();
+  ytAction?.focus();
+});
+
+ytEnd?.addEventListener("click", () => {
+  ytMode = "idle";
+  void sendMessage({ type: "END_BREAK" })
+    .then(applyYouTubeTime)
+    .then(() => ytAction?.focus())
+    .catch((error) => showError(error instanceof Error ? error.message : "Couldn't end the break."));
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || ytMode === "idle") return;
+  event.preventDefault();
+  ytMode = "idle";
+  renderYouTubeTime();
+  ytAction?.focus();
+});
+
+window.setInterval(renderYouTubeTime, 1000);
+window.setInterval(() => void loadYouTubeTime(), 10_000);
+
 void ensureSwitchSupport();
 void load();
+void loadYouTubeTime();

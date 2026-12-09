@@ -23,17 +23,40 @@ const STYLES = `
   initial-value: 0;
 }
 
+/* YouTube's own colours: the current --yt-sys-color-baseline--* tokens first,
+   the older --yt-spec-* names next, then fallbacks for YouTube's light theme
+   (or dark, when YouTube marks <html dark>). */
 .sf-yt {
-  --sf-text: var(--yt-spec-text-primary, #f1f1f1);
-  --sf-text-2: var(--yt-spec-text-secondary, #aaa);
-  --sf-base: var(--yt-spec-base-background, #0f0f0f);
-  --sf-menu: var(--yt-spec-menu-background, #282828);
-  --sf-hover: var(--yt-spec-10-percent-layer, rgb(255 255 255 / .1));
-  --sf-btn: var(--yt-spec-badge-chip-background, rgb(255 255 255 / .1));
-  --sf-sep: var(--yt-spec-10-percent-layer, rgb(255 255 255 / .1));
+  --sf-fb-text: #0f0f0f;
+  --sf-fb-text-2: #606060;
+  --sf-fb-base: #ffffff;
+  --sf-fb-menu: #ffffff;
+  --sf-fb-hover: rgb(0 0 0 / .1);
+  --sf-fb-btn: rgb(0 0 0 / .05);
+  --sf-fb-sep: rgb(0 0 0 / .1);
+  --sf-fb-blue: #065fd4;
+}
+html[dark] .sf-yt {
+  --sf-fb-text: #f1f1f1;
+  --sf-fb-text-2: #aaa;
+  --sf-fb-base: #0f0f0f;
+  --sf-fb-menu: #282828;
+  --sf-fb-hover: rgb(255 255 255 / .2);
+  --sf-fb-btn: rgb(255 255 255 / .1);
+  --sf-fb-sep: rgb(255 255 255 / .1);
+  --sf-fb-blue: #3ea6ff;
+}
+.sf-yt {
+  --sf-text: var(--yt-sys-color-baseline--text-primary, var(--yt-spec-text-primary, var(--sf-fb-text)));
+  --sf-text-2: var(--yt-sys-color-baseline--text-secondary, var(--yt-spec-text-secondary, var(--sf-fb-text-2)));
+  --sf-base: var(--yt-sys-color-baseline--base-background, var(--yt-spec-base-background, var(--sf-fb-base)));
+  --sf-menu: var(--yt-sys-color-baseline--menu-background, var(--yt-spec-menu-background, var(--sf-fb-menu)));
+  --sf-hover: var(--yt-sys-color-baseline--mono-tonal-hover, var(--yt-spec-10-percent-layer, var(--sf-fb-hover)));
+  --sf-btn: var(--yt-sys-color-baseline--additive-background, var(--yt-spec-badge-chip-background, var(--sf-fb-btn)));
+  --sf-sep: var(--yt-sys-color-baseline--outline, var(--yt-spec-10-percent-layer, var(--sf-fb-sep)));
   --sf-red: #ff0033;
   --sf-amber: #ffb020;
-  --sf-blue: var(--yt-spec-call-to-action, #3ea6ff);
+  --sf-blue: var(--yt-sys-color-baseline--call-to-action, var(--yt-spec-call-to-action, var(--sf-fb-blue)));
   font-family: "Roboto", "YouTube Sans", Arial, sans-serif;
   color: var(--sf-text);
   -webkit-font-smoothing: antialiased;
@@ -176,8 +199,86 @@ const STYLES = `
   & .sf-ring > progress[data-tone="ok"] { --sf-fill: var(--sf-red); }
 }
 
+/* ---- session timer: split pill, timer half + "Take a break" half ---- */
+#shortfence-timer-wrap { display: inline-flex; margin-inline-end: 8px; flex: none; }
+.sf-tpill {
+  display: inline-flex;
+  align-items: stretch;
+  block-size: 36px;
+  border-radius: 18px;
+  background: var(--sf-btn);
+  color: var(--sf-text);
+
+  & > button {
+    --sf-icon-size: 20px;
+    appearance: none;
+    border: 0;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 14px/1 "Roboto", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: background-color .1s;
+  }
+  & > button:hover, & > button[aria-expanded="true"] { background: var(--sf-hover); }
+  & svg.sf-ico { inline-size: 20px; block-size: 20px; fill: currentColor; flex: none; }
+  & .sf-t-half { padding-inline: 8px 10px; border-radius: 18px 0 0 18px; }
+  & .sf-c-half { padding-inline: 10px; border-radius: 0 18px 18px 0; }
+  /* hairline between the halves */
+  & .sf-c-half::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block: 8px;
+    inline-size: 1px;
+    background: var(--sf-sep);
+  }
+  & .sf-c-label {
+    display: inline-block;
+    max-inline-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    margin-inline-start: -6px;
+  }
+  &.sf-grown .sf-c-half { padding-inline: 10px 14px; }
+  &.sf-grown .sf-c-label { max-inline-size: 120px; opacity: 1; margin-inline-start: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    & .sf-c-label { transition: max-inline-size .25s cubic-bezier(.2, 0, 0, 1), opacity .2s, margin .25s; }
+  }
+  /* YouTube-style tooltip names the cup while it is an icon */
+  &:not(.sf-grown) .sf-c-half[data-tip]:is(:hover, :focus-visible):not([aria-expanded="true"])::after {
+    content: attr(data-tip);
+    position: absolute;
+    inset-block-start: calc(100% + 8px);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #616161;
+    color: #fff;
+    font: 400 12px/18px "Roboto", Arial, sans-serif;
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+/* Narrow top bar: the label never grows, the cup stays one click away. */
+@media (max-width: 656px) {
+  .sf-tpill.sf-grown .sf-c-label { max-inline-size: 0; opacity: 0; margin-inline-start: -6px; }
+  .sf-tpill.sf-grown .sf-c-half { padding-inline: 10px; }
+}
+
 .sf-rail-btn:focus-visible,
 #shortfence-pill:focus-visible,
+.sf-tpill > button:focus-visible,
+.sf-toast button:focus-visible,
+.sf-confirm button:focus-visible,
+#shortfence-break-root button:focus-visible,
 .sf-menu :is(button, a):focus-visible,
 #shortfence-overlay-root button:focus-visible {
   outline: 2px solid var(--sf-blue);
@@ -245,6 +346,25 @@ const STYLES = `
   & hr { border: 0; border-block-start: 1px solid var(--sf-sep); margin: 8px 0; }
   & .sf-m-h { padding: 4px 16px; font-weight: 500; }
   & .sf-m-empty { padding: 4px 16px 8px; color: var(--sf-text-2); font-size: 13px; }
+  & .sf-m-badge {
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 50%;
+    background: var(--sf-btn);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  & .sf-m-badge svg.sf-ico { inline-size: 24px; block-size: 24px; fill: currentColor; }
+  & .sf-m-intro { padding: 8px 16px; }
+  & .sf-m-stat {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 16px;
+    font-variant-numeric: tabular-nums;
+    & > span:first-child { color: var(--sf-text-2); }
+  }
 
   & [focusgroup] :is(button, a) {
     --sf-icon-size: 24px;
@@ -322,8 +442,8 @@ const STYLES = `
 @keyframes sf-pulse { 40% { scale: 1.08; background-color: var(--sf-hover); } }
 @keyframes sf-ring-out { from { opacity: .8; scale: 1; } to { opacity: 0; scale: 1.45; } }
 
-/* ---- limit reached: a native modal <dialog> ---- */
-#shortfence-overlay-root {
+/* ---- limit reached / on a break: a native modal <dialog> ---- */
+:is(#shortfence-overlay-root, #shortfence-break-root) {
   inline-size: 100vw;
   block-size: 100dvh;
   max-inline-size: none;
@@ -336,7 +456,7 @@ const STYLES = `
 
   &[open] { display: grid; place-items: center; }
   &::backdrop {
-    background: var(--yt-spec-base-background, #0f0f0f);
+    background: var(--yt-sys-color-baseline--base-background, var(--yt-spec-base-background, #0f0f0f));
     overflow: hidden;
     overscroll-behavior: contain;
   }
@@ -360,6 +480,84 @@ const STYLES = `
   & .sf-secondary { background: var(--sf-btn); color: var(--sf-text); }
   & .sf-pill:hover { filter: brightness(.9); }
 }
+
+/* Break screen: the same layout, a neutral grey ring (red is for the Shorts quota). */
+#shortfence-break-root {
+  & .sf-ring.sf-break-ring { color: var(--sf-text-2); }
+  & .sf-break-ring > progress { --sf-track: var(--sf-sep); }
+  & .sf-break-num { flex-direction: column; align-items: center; gap: 4px; color: var(--sf-text); }
+  & .sf-break-num b { font-size: 36px; letter-spacing: -.03em; }
+  & .sf-break-num small { font-size: 12px; font-weight: 400; opacity: 1; color: var(--sf-text-2); margin: 0; letter-spacing: 0; }
+  & .sf-break-num svg.sf-ico { inline-size: 40px; block-size: 40px; fill: var(--sf-text-2); }
+  & .sf-break-today { margin-block-start: 20px; font-size: 12px; line-height: 18px; }
+}
+
+/* "End your break?" confirmation, above the break screen */
+.sf-confirm {
+  inline-size: min(400px, calc(100vw - 32px));
+  margin: auto;
+  padding: 24px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sf-menu);
+  color: var(--sf-text);
+  box-shadow: 0 4px 32px rgb(0 0 0 / .3);
+
+  &::backdrop { background: rgb(0 0 0 / .5); }
+  & h2 { margin: 0 0 8px; font-size: 18px; line-height: 24px; font-weight: 500; }
+  & p { margin: 0; font-size: 14px; line-height: 20px; color: var(--sf-text-2); text-wrap: pretty; }
+  & .sf-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-block-start: 24px; }
+  & .sf-pill {
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    block-size: 36px;
+    padding-inline: 16px;
+    border-radius: 18px;
+    font: 500 14px/36px "Roboto", Arial, sans-serif;
+  }
+  & .sf-primary { background: var(--sf-text); color: var(--sf-base); }
+  & .sf-primary:hover { filter: brightness(.9); }
+  & .sf-text { background: transparent; color: var(--sf-text); }
+  & .sf-text:hover { background: var(--sf-hover); }
+}
+
+/* "Break's over" toast, bottom-left like YouTube's own */
+.sf-toast[popover] {
+  position: fixed;
+  inset: auto auto 24px 24px;
+  margin: 0;
+  max-inline-size: calc(100vw - 48px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-block-size: 48px;
+  padding: 0 8px 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sf-text);
+  color: var(--sf-base);
+  font: 400 14px/20px "Roboto", Arial, sans-serif;
+  box-shadow: 0 4px 16px rgb(0 0 0 / .3);
+
+  &:not(:popover-open) { display: none; }
+  & button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: 500 14px "Roboto", Arial, sans-serif;
+    block-size: 36px;
+    padding-inline: 12px;
+    border-radius: 18px;
+    cursor: pointer;
+  }
+  & button:hover { background: color-mix(in srgb, var(--sf-base) 12%, transparent); }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: sf-toast-in .25s cubic-bezier(.2, 0, 0, 1);
+  }
+}
+@keyframes sf-toast-in { from { opacity: 0; translate: 0 12px; } }
 `;
 
 export function ensureStyles(): void {
