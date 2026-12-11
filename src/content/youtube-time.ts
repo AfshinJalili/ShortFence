@@ -273,9 +273,10 @@ function buildIndicator(el: HTMLElement, style: TimerStyle): void {
     case "pulse": {
       const ns = "http://www.w3.org/2000/svg";
       const svg = document.createElementNS(ns, "svg");
-      svg.setAttribute("viewBox", "0 0 60 20");
+      svg.setAttribute("viewBox", "0 0 72 20");
       const path = document.createElementNS(ns, "path");
-      path.setAttribute("d", "M0 10h8l2-5 3 10 2-8 2 3h13l2-5 3 10 2-8 2 3h13");
+      // Two identical 36px beats, so scrolling by one beat loops seamlessly.
+      path.setAttribute("d", "M0 10h12l3-6 3 12 3-9 2 3h25l3-6 3 12 3-9 2 3h13");
       svg.append(path);
       el.replaceChildren(svg);
       break;

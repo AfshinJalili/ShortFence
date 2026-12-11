@@ -297,12 +297,18 @@ html[dark] .sf-yt {
   border: 1.5px solid currentColor;
   opacity: 0;
 }
-.sf-tpill .sf-ind[data-style="pulse"] { display: block; inline-size: 30px; overflow: hidden; }
+/* The window shows one 36px beat; the line fades in and out at its edges. */
+.sf-tpill .sf-ind[data-style="pulse"] {
+  display: block;
+  inline-size: 36px;
+  overflow: hidden;
+  mask: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent);
+}
 .sf-ind[data-style="pulse"] svg {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
-  inline-size: 60px;
+  inline-size: 72px;
   block-size: 20px;
   fill: none;
   stroke: currentColor;
@@ -316,12 +322,12 @@ html[dark] .sf-yt {
   .sf-ind[data-style="heartbeat"].sf-beat { animation: sf-thump .9s cubic-bezier(.3, 0, .2, 1); }
   .sf-ind[data-style="heartbeat"].sf-beat::after { animation: sf-ripple .9s ease-out; }
   .sf-ind[data-style="ring"].sf-beat { animation: sf-minute .5s cubic-bezier(.3, 0, .2, 1); }
-  .sf-tpill:not(.sf-away) .sf-ind[data-style="pulse"] svg { animation: sf-scroll 1s linear infinite; }
+  .sf-tpill:not(.sf-away) .sf-ind[data-style="pulse"] svg { animation: sf-scroll 1.5s linear infinite; }
 }
 @keyframes sf-thump { 0% { scale: 1; } 14% { scale: 1.35; } 28% { scale: .95; } 42% { scale: 1.15; } 70%, 100% { scale: 1; } }
 @keyframes sf-ripple { from { opacity: .7; scale: 1; } to { opacity: 0; scale: 2.6; } }
 @keyframes sf-minute { 0% { scale: 1; } 35% { scale: 1.2; } 100% { scale: 1; } }
-@keyframes sf-scroll { to { translate: -30px 0; } }
+@keyframes sf-scroll { to { translate: -36px 0; } }
 
 /* Hover card on the timer: this session at a glance. */
 .sf-tcard[popover] {

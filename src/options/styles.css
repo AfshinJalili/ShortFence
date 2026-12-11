@@ -568,15 +568,17 @@ input[type="checkbox"][switch] {
   border: 1.5px solid currentColor;
   opacity: 0;
 }
+/* 0.9x the in-page timer: one 32.4px beat in view. */
 .ind[data-style="pulse"] {
   display: block;
-  inline-size: 27px;
+  inline-size: 32.4px;
   overflow: hidden;
+  mask: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent);
 }
 .ind[data-style="pulse"] svg {
   position: absolute;
   inset: 0 auto auto 0;
-  inline-size: 54px;
+  inline-size: 64.8px;
   block-size: 18px;
   fill: none;
   stroke: currentColor;
@@ -596,7 +598,7 @@ input[type="checkbox"][switch] {
     animation: prev-ripple 1s ease-out infinite;
   }
   .ind[data-style="pulse"] svg {
-    animation: prev-scroll 1s linear infinite;
+    animation: prev-scroll 1.5s linear infinite;
   }
 }
 @keyframes prev-sweep {
@@ -619,7 +621,7 @@ input[type="checkbox"][switch] {
   to { opacity: 0; scale: 2.6; }
 }
 @keyframes prev-scroll {
-  to { translate: -27px 0; }
+  to { translate: -32.4px 0; }
 }
 
 .section-gap {
