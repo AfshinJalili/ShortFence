@@ -199,7 +199,7 @@ html[dark] .sf-yt {
   & .sf-ring > progress[data-tone="ok"] { --sf-fill: var(--sf-red); }
 }
 
-/* ---- session timer: split pill, timer half + "Take a break" half ---- */
+/* ---- YouTube timer: split pill, timer half + "Take a break" half ---- */
 #shortfence-timer-wrap { display: inline-flex; margin-inline-end: 8px; flex: none; }
 .sf-tpill {
   display: inline-flex;
@@ -267,6 +267,97 @@ html[dark] .sf-yt {
     z-index: 1;
   }
 }
+/* Live indicator in the timer half (setting: timer style). Stops and greys
+   out while YouTube isn't the window you're using. */
+.sf-tpill .sf-ind {
+  --sf-p: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  flex: none;
+}
+.sf-ind[data-style="ring"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(currentColor calc(var(--sf-p) * 1turn), color-mix(in srgb, currentColor 24%, transparent) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+.sf-ind[data-style="ring"] > i { inline-size: 4px; block-size: 4px; border-radius: 50%; background: currentColor; }
+.sf-ind[data-style="heartbeat"] > i { inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; }
+.sf-ind[data-style="heartbeat"]::after {
+  content: "";
+  position: absolute;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0;
+}
+.sf-tpill .sf-ind[data-style="pulse"] { display: block; inline-size: 30px; overflow: hidden; }
+.sf-ind[data-style="pulse"] svg {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 60px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sf-tpill .sf-sec { color: var(--sf-text-2); font-weight: 400; }
+.sf-tpill.sf-away .sf-t-half { color: var(--sf-text-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-ind[data-style="heartbeat"].sf-beat { animation: sf-thump .9s cubic-bezier(.3, 0, .2, 1); }
+  .sf-ind[data-style="heartbeat"].sf-beat::after { animation: sf-ripple .9s ease-out; }
+  .sf-ind[data-style="ring"].sf-beat { animation: sf-minute .5s cubic-bezier(.3, 0, .2, 1); }
+  .sf-tpill:not(.sf-away) .sf-ind[data-style="pulse"] svg { animation: sf-scroll 1s linear infinite; }
+}
+@keyframes sf-thump { 0% { scale: 1; } 14% { scale: 1.35; } 28% { scale: .95; } 42% { scale: 1.15; } 70%, 100% { scale: 1; } }
+@keyframes sf-ripple { from { opacity: .7; scale: 1; } to { opacity: 0; scale: 2.6; } }
+@keyframes sf-minute { 0% { scale: 1; } 35% { scale: 1.2; } 100% { scale: 1; } }
+@keyframes sf-scroll { to { translate: -30px 0; } }
+
+/* Hover card on the timer: this session at a glance. */
+.sf-tcard[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  inline-size: 248px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sf-menu);
+  color: var(--sf-text);
+  box-shadow: 0 4px 32px rgb(0 0 0 / .4);
+  font: 400 13px/18px "Roboto", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+
+  &:not(:popover-open) { display: none; }
+  & .sf-tc-k, & .sf-tc-s { color: var(--sf-text-2); }
+  & .sf-tc-v { font-size: 16px; line-height: 22px; font-weight: 500; }
+  & .sf-tc-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-start: 8px;
+    padding-block-start: 8px;
+    border-block-start: 1px solid var(--sf-sep);
+  }
+  & .sf-tc-row > span:first-child { color: var(--sf-text-2); }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: sf-card-in .15s ease-out;
+  }
+}
+html:not([dark]) .sf-tcard[popover] { box-shadow: 0 4px 24px rgb(0 0 0 / .15), 0 0 0 1px var(--sf-sep); }
+@keyframes sf-card-in { from { opacity: 0; translate: 0 -4px; } }
+
 /* Narrow top bar: the label never grows, the cup stays one click away. */
 @media (max-width: 656px) {
   .sf-tpill.sf-grown .sf-c-label { max-inline-size: 0; opacity: 0; margin-inline-start: -6px; }
@@ -346,6 +437,24 @@ html[dark] .sf-yt {
   & hr { border: 0; border-block-start: 1px solid var(--sf-sep); margin: 8px 0; }
   & .sf-m-h { padding: 4px 16px; font-weight: 500; }
   & .sf-m-empty { padding: 4px 16px 8px; color: var(--sf-text-2); font-size: 13px; }
+  & .sf-m-ring {
+    --sf-p: 0;
+    position: relative;
+    inline-size: 52px;
+    block-size: 52px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  & .sf-m-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(var(--sf-text) calc(var(--sf-p) * 1turn), var(--sf-sep) 0);
+    mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  }
+  & .sf-m-ring b { position: relative; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
   & .sf-m-badge {
     inline-size: 40px;
     block-size: 40px;

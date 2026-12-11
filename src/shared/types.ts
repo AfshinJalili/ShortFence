@@ -27,11 +27,15 @@ export type Settings = {
   showMastheadCounter: boolean;
   historyRetentionDays: number;
   debugLogging: boolean;
-  /** Show the session timer and "Take a break" in YouTube's top bar. */
+  /** Show the YouTube timer and "Take a break" in YouTube's top bar. */
   showYouTubeTimer: boolean;
   /** Session minutes after which "Take a break" grows a label; 0 = never. */
   breakSuggestMinutes: number;
+  /** How the YouTube timer shows that it is running. */
+  timerStyle: TimerStyle;
 };
+
+export type TimerStyle = "ring" | "heartbeat" | "seconds" | "pulse";
 
 export type StoredState = {
   schemaVersion: number;

@@ -117,14 +117,46 @@
               <li class="setting">
                 <div class="setting-text">
                   <label for="timer-toggle">Show YouTube timer</label>
-                  <p id="timer-desc">A timer for this session in YouTube's top bar, with a "Take a break" button next to it. Only time when YouTube is the window you're using counts.</p>
+                  <p id="timer-desc">Today's time on YouTube in the top bar, with a "Take a break" button next to it. Hover it to see this session. Only time when YouTube is the window you're using counts.</p>
                 </div>
                 <input id="timer-toggle" name="showYouTubeTimer" type="checkbox" switch aria-describedby="timer-desc" />
+              </li>
+              <li class="setting setting-stack">
+                <div class="setting-text">
+                  <span class="setting-label" id="style-label">Timer style</span>
+                  <p id="style-desc">How the timer shows it's running. It stops and turns grey while YouTube isn't the window you're using.</p>
+                </div>
+                <div class="style-picker" role="radiogroup" aria-labelledby="style-label" aria-describedby="style-desc">
+                  <label class="style-opt">
+                    <input type="radio" name="timerStyle" value="ring" />
+                    <span class="prev" aria-hidden="true"><span class="ind" data-style="ring"><i></i></span><span>1 hr 11 min</span></span>
+                    <span class="opt-name">Minute ring</span>
+                    <span class="opt-desc">Sweeps once a minute. Calmest.</span>
+                  </label>
+                  <label class="style-opt">
+                    <input type="radio" name="timerStyle" value="heartbeat" />
+                    <span class="prev" aria-hidden="true"><span class="ind" data-style="heartbeat"><i></i></span><span>1 hr 11 min</span></span>
+                    <span class="opt-name">Heartbeat</span>
+                    <span class="opt-desc">A soft beat every second.</span>
+                  </label>
+                  <label class="style-opt">
+                    <input type="radio" name="timerStyle" value="seconds" />
+                    <span class="prev" aria-hidden="true"><svg class="ind-ico" data-icon="timer"></svg><span class="clock">1:11<span class="sec">:42</span></span></span>
+                    <span class="opt-name">Live seconds</span>
+                    <span class="opt-desc">Exact time, seconds in grey.</span>
+                  </label>
+                  <label class="style-opt">
+                    <input type="radio" name="timerStyle" value="pulse" />
+                    <span class="prev" aria-hidden="true"><span class="ind" data-style="pulse"><svg viewBox="0 0 60 20"><path d="M0 10h8l2-5 3 10 2-8 2 3h13l2-5 3 10 2-8 2 3h13" /></svg></span><span>1 hr 11 min</span></span>
+                    <span class="opt-name">Pulse line</span>
+                    <span class="opt-desc">A heartbeat trace. Busiest.</span>
+                  </label>
+                </div>
               </li>
               <li class="setting">
                 <div class="setting-text">
                   <label for="break-suggest">Suggest a break after</label>
-                  <p id="break-suggest-desc">After this long, "Take a break" grows a label. Nothing is blocked unless you start a break.</p>
+                  <p id="break-suggest-desc">After this long in one session, "Take a break" grows a label. Nothing is blocked unless you start a break.</p>
                 </div>
                 <select id="break-suggest" name="breakSuggestMinutes" class="select-field" aria-describedby="break-suggest-desc">
                   <option value="15">15 min</option>

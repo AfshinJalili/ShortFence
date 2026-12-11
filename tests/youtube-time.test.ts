@@ -12,6 +12,7 @@ import {
   endBreak,
   formatBreakLeft,
   formatMinutes,
+  formatStopwatch,
   isOnBreak,
   liveSessionSeconds,
   normalizeYouTubeTime,
@@ -145,6 +146,11 @@ describe("formatting", () => {
     expect(formatMinutes(3900)).toBe("1 hr 5 min");
   });
 
+  it("formats the live-seconds timer", () => {
+    expect(formatStopwatch(23 * 60 + 8)).toEqual({ main: "23", seconds: ":08" });
+    expect(formatStopwatch(71 * 60 + 42)).toEqual({ main: "1:11", seconds: ":42" });
+  });
+
   it("formats break time left", () => {
     expect(formatBreakLeft(13 * 60_000 - 1)).toEqual({ value: "13", unit: "min left" });
     expect(formatBreakLeft(105 * 60_000)).toEqual({ value: "1:45", unit: "hr left" });
@@ -158,6 +164,9 @@ describe("settings and messages", () => {
     expect(normalizeSettings({ breakSuggestMinutes: 0 }).breakSuggestMinutes).toBe(0);
     expect(normalizeSettings({ breakSuggestMinutes: 17 }).breakSuggestMinutes).toBe(30);
     expect(normalizeSettings({ showYouTubeTimer: false }).showYouTubeTimer).toBe(false);
+    expect(normalizeSettings({}).timerStyle).toBe("ring");
+    expect(normalizeSettings({ timerStyle: "pulse" }).timerStyle).toBe("pulse");
+    expect(normalizeSettings({ timerStyle: "disco" }).timerStyle).toBe("ring");
   });
 
   it("validates YouTube time messages", () => {

@@ -18,12 +18,15 @@ _Avoid_: watch time (that term means Short playback), screen time, usage
 A continuous stretch of YouTube time. It ends once no YouTube tab has been focused for 10 minutes (the **away gap**). The next visit starts a new session at zero. A break always ends the session.
 _Avoid_: visit, sitting
 
-**Session timer**:
-The visible count of the current session's YouTube time, shown as a pill in YouTube's top bar next to the Shorts counter.
-_Avoid_: stopwatch, clock
+**YouTube timer**:
+The pill in YouTube's top bar, next to the Shorts counter, that shows today's YouTube time live. Hovering it shows the current session; clicking it opens a menu with both.
+_Avoid_: session timer (the headline is today's time, not the session), stopwatch, clock
+
+**Timer style**:
+How the YouTube timer shows it is running: a minute ring (default), a heartbeat, live seconds, or a pulse line. Every style stops and greys out while no YouTube tab is in front.
 
 **Today's YouTube time**:
-The sum of all sessions on the current local date. Shown in the session timer's menu, never as the headline number.
+The sum of all sessions on the current local date, and the YouTube timer's headline number.
 
 **Break**:
 A period the user chooses (15 min, 30 min, 1 hour, 2 hours, or the rest of today) during which every www.youtube.com tab is covered by the break screen. It can be ended early after a single confirmation.
@@ -34,9 +37,9 @@ The calm full-screen notice shown on every YouTube tab during a break, with the 
 _Avoid_: limit screen (that is the Shorts quota)
 
 **Take a break**:
-The call to action next to the session timer that starts a break. It is always reachable; it grows from an icon into a labelled pill once the session passes the suggestion threshold.
+The call to action next to the YouTube timer that starts a break. It is always reachable; it grows from an icon into a labelled pill once the session passes the suggestion threshold.
 _Avoid_: block YouTube, stop
 
 **Suggestion threshold**:
-The session length (15, 30, 45 or 60 minutes, or never; 30 by default) after which "Take a break" grows into a labelled pill. Nothing is blocked or shown over the page.
+The session length (15, 30, 45 or 60 minutes, or never; 30 by default) after which "Take a break" grows into a labelled pill. It follows the session, not today's time, so a break resets it. Nothing is blocked or shown over the page.
 _Avoid_: limit, warning

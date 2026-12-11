@@ -1,6 +1,7 @@
 // YouTube time inside youtube.com (terms in GLOSSARY.md):
 // - reports in-front time to the background, which keeps the shared session clock;
-// - the session timer: a split pill in the top bar, timer half + "Take a break" half,
+// - the YouTube timer: a split pill in the top bar showing today's YouTube time
+//   (timer half, with a hover card for this session) + "Take a break" half,
 //   each opening its own menu;
 // - the break screen: a modal <dialog> on every YouTube tab while a break runs,
 //   with a one-step confirmation to end it early;
@@ -9,7 +10,7 @@
 
 import { sendMessage } from "@shared/messages";
 import { iconSvg } from "@shared/icons";
-import type { BreakLength, Settings, YouTubeTimeView } from "@shared/types";
+import type { BreakLength, Settings, TimerStyle, YouTubeTimeView } from "@shared/types";
 import {
   BREAK_LENGTHS,
   TICK_INTERVAL_MS,
@@ -20,13 +21,15 @@ import {
   formatBreakLeft,
   formatClock,
   formatMinutes,
+  formatMinutesShort,
+  formatStopwatch,
   liveSessionSeconds,
   normalizeYouTubeTime,
 } from "@shared/youtube-time";
 import { logError } from "@shared/logger";
 import { createMenu, type Menu, type MenuEntry } from "./menu";
 import { pauseAllVideos } from "./shield";
-import { ensureStyles } from "./yt-theme";
+import { ensureStyles, retrigger } from "./yt-theme";
 
 const WRAP_ID = "shortfence-timer-wrap";
 const BREAK_ID = "shortfence-break-root";
@@ -34,9 +37,9 @@ const CONFIRM_ID = "shortfence-break-confirm";
 const TOAST_ID = "shortfence-toast";
 const TOAST_MS = 8000;
 
-type TimerSettings = Pick<Settings, "showYouTubeTimer" | "breakSuggestMinutes">;
+type TimerSettings = Pick<Settings, "showYouTubeTimer" | "breakSuggestMinutes" | "timerStyle">;
 
-let settings: TimerSettings = { showYouTubeTimer: true, breakSuggestMinutes: 30 };
+let settings: TimerSettings = { showYouTubeTimer: true, breakSuggestMinutes: 30, timerStyle: "ring" };
 let view: YouTubeTimeView | null = null;
 /** When this tab last came to the front (null while it isn't). */
 let activeSince: number | null = null;
@@ -46,11 +49,16 @@ let pill: {
   wrap: HTMLElement;
   timerBtn: HTMLButtonElement;
   cupBtn: HTMLButtonElement;
+  indicator: HTMLElement;
   label: HTMLElement;
+  card: HTMLElement;
   timerMenu: Menu;
   breakMenu: Menu;
 } | null = null;
 let shownLabel = "";
+let shownMinute = -1;
+let shownStyle: TimerStyle | null = null;
+let cardTimer: number | null = null;
 /** The end time of the break screen currently up, if any. */
 let shownBreakUntil: number | null = null;
 let toastTimer: number | null = null;
@@ -73,7 +81,11 @@ export function startYouTubeTime(): void {
 }
 
 export function setYouTubeTimeSettings(next: Settings): void {
-  settings = { showYouTubeTimer: next.showYouTubeTimer, breakSuggestMinutes: next.breakSuggestMinutes };
+  settings = {
+    showYouTubeTimer: next.showYouTubeTimer,
+    breakSuggestMinutes: next.breakSuggestMinutes,
+    timerStyle: next.timerStyle,
+  };
   shownLabel = "";
   step();
 }
@@ -148,13 +160,16 @@ function todaySecondsNow(now = Date.now()): number {
   return (view?.todaySeconds ?? 0) + (activeSince !== null ? (now - activeSince) / 1000 : 0);
 }
 
-// ---------- session timer pill ----------
+// ---------- YouTube timer pill ----------
+// The pill shows today's YouTube time, live; hovering shows this session and
+// clicking opens the menu. "Take a break" grows from the session length.
 
 function mountPill(): void {
   if (!settings.showYouTubeTimer) {
     if (pill) {
       pill.timerMenu.popover.hidePopover?.();
       pill.breakMenu.popover.hidePopover?.();
+      hideCard();
       pill.wrap.remove();
     }
     return;
@@ -188,10 +203,13 @@ function buildPill(): NonNullable<typeof pill> {
   const timerBtn = document.createElement("button");
   timerBtn.id = "shortfence-timer";
   timerBtn.className = "sf-t-half";
+  const indicator = document.createElement("span");
+  indicator.className = "sf-ind";
+  indicator.setAttribute("aria-hidden", "true");
   const label = document.createElement("span");
   label.className = "sf-t-label";
   label.setAttribute("aria-hidden", "true");
-  timerBtn.append(iconSvg("timer", "sf-ico"), label);
+  timerBtn.append(indicator, label);
 
   const cupBtn = document.createElement("button");
   cupBtn.id = "shortfence-break-btn";
@@ -210,6 +228,7 @@ function buildPill(): NonNullable<typeof pill> {
     className: "sf-menu-pill",
     placement: "block-end",
     build: timerMenuEntries,
+    onOpen: hideCard,
   });
   const breakMenu = createMenu({
     id: "shortfence-break-menu",
@@ -218,42 +237,199 @@ function buildPill(): NonNullable<typeof pill> {
     placement: "block-end",
     build: breakMenuEntries,
   });
+
+  // Hover card: this session at a glance. Decorative for screen readers,
+  // since the button's own label already says the same.
+  const card = document.createElement("div");
+  card.id = "shortfence-timer-card";
+  card.className = "sf-yt sf-tcard";
+  card.setAttribute("popover", "manual");
+  card.setAttribute("aria-hidden", "true");
+  timerBtn.addEventListener("pointerenter", scheduleCard);
+  timerBtn.addEventListener("pointerleave", hideCard);
+  timerBtn.addEventListener("focus", () => {
+    if (timerBtn.matches(":focus-visible")) scheduleCard();
+  });
+  timerBtn.addEventListener("blur", hideCard);
+  timerBtn.addEventListener("pointerdown", hideCard);
+
   root.append(timerBtn, timerMenu.popover, cupBtn, breakMenu.popover);
-  wrap.append(root);
-  return { root, wrap, timerBtn, cupBtn, label, timerMenu, breakMenu };
+  wrap.append(root, card);
+  return { root, wrap, timerBtn, cupBtn, indicator, label, card, timerMenu, breakMenu };
+}
+
+function buildIndicator(el: HTMLElement, style: TimerStyle): void {
+  el.dataset.style = style;
+  switch (style) {
+    case "ring":
+      el.replaceChildren(document.createElement("i"));
+      break;
+    case "heartbeat":
+      el.replaceChildren(document.createElement("i"));
+      break;
+    case "seconds":
+      el.replaceChildren(iconSvg("timer", "sf-ico"));
+      break;
+    case "pulse": {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 60 20");
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("d", "M0 10h8l2-5 3 10 2-8 2 3h13l2-5 3 10 2-8 2 3h13");
+      svg.append(path);
+      el.replaceChildren(svg);
+      break;
+    }
+  }
 }
 
 function paintPill(now: number): void {
   mountPill();
   if (!pill || !settings.showYouTubeTimer) return;
-  const seconds = sessionSecondsNow(now);
-  const text = formatMinutes(seconds);
+  const today = todaySecondsNow(now);
+  const session = sessionSecondsNow(now);
+  const running = activeSince !== null;
+  const style = settings.timerStyle;
+
+  if (style !== shownStyle) {
+    shownStyle = style;
+    shownLabel = "";
+    buildIndicator(pill.indicator, style);
+  }
+  pill.root.classList.toggle("sf-away", !running);
   const threshold = settings.breakSuggestMinutes;
-  const grown = threshold > 0 && seconds >= threshold * 60;
-  pill.root.classList.toggle("sf-grown", grown);
+  pill.root.classList.toggle("sf-grown", threshold > 0 && session >= threshold * 60);
+
+  // Live part: ring sweep, heartbeat, seconds.
+  pill.indicator.style.setProperty("--sf-p", String((Math.floor(today) % 60) / 60));
+  const minute = Math.floor(today / 60);
+  if (running && style === "heartbeat") retrigger(pill.indicator, "sf-beat", "sf-thump");
+  // The ring gives one soft beat as each new minute begins.
+  if (running && style === "ring" && shownMinute >= 0 && minute > shownMinute) {
+    retrigger(pill.indicator, "sf-beat", "sf-minute");
+  }
+  shownMinute = minute;
+
+  let text: string;
+  if (style === "seconds") {
+    const { main, seconds } = formatStopwatch(today);
+    text = `${main}${seconds}`;
+    if (text !== shownLabel) {
+      const sec = document.createElement("span");
+      sec.className = "sf-sec";
+      sec.textContent = seconds;
+      pill.label.replaceChildren(main, sec);
+    }
+  } else {
+    text = formatMinutes(today);
+    if (text !== shownLabel) pill.label.textContent = text;
+  }
   if (text !== shownLabel) {
+    const minuteChanged = formatMinutes(today) !== pill.timerBtn.dataset.minutes;
     shownLabel = text;
-    pill.label.textContent = text;
-    pill.timerBtn.setAttribute("aria-label", `YouTube time this session: ${text}`);
-    pill.timerMenu.refresh();
+    if (minuteChanged) {
+      pill.timerBtn.dataset.minutes = formatMinutes(today);
+      pill.timerBtn.setAttribute(
+        "aria-label",
+        `Today on YouTube: ${formatMinutes(today)}. This session: ${formatMinutes(session)}.`,
+      );
+      pill.timerMenu.refresh();
+    }
+  }
+
+  // Keep the open card and menu ring live.
+  if (pill.card.matches(":popover-open")) paintCard(now);
+  const menuRing = pill.timerMenu.isOpen()
+    ? pill.timerMenu.popover.querySelector<HTMLElement>(".sf-m-ring")
+    : null;
+  if (menuRing) {
+    menuRing.style.setProperty("--sf-p", String((Math.floor(session) % 60) / 60));
+    const b = menuRing.querySelector("b");
+    const t = formatMinutesShort(session);
+    if (b && b.textContent !== t) b.textContent = t;
   }
 }
 
-function menuHead(title: string, sub: string, icon: "timer" | "coffee"): HTMLElement {
+function scheduleCard(): void {
+  if (!pill || pill.timerMenu.isOpen()) return;
+  if (cardTimer !== null) window.clearTimeout(cardTimer);
+  cardTimer = window.setTimeout(showCard, 300);
+}
+
+function showCard(): void {
+  cardTimer = null;
+  if (!pill || pill.timerMenu.isOpen() || !pill.card.isConnected) return;
+  paintCard(Date.now());
+  if (!pill.card.matches(":popover-open")) pill.card.showPopover?.();
+  const r = pill.timerBtn.getBoundingClientRect();
+  const w = pill.card.offsetWidth;
+  const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+  pill.card.style.left = `${Math.round(left)}px`;
+  pill.card.style.top = `${Math.round(r.bottom + 8)}px`;
+}
+
+function hideCard(): void {
+  if (cardTimer !== null) {
+    window.clearTimeout(cardTimer);
+    cardTimer = null;
+  }
+  if (pill?.card.matches(":popover-open")) pill.card.hidePopover();
+}
+
+function paintCard(now: number): void {
+  if (!pill) return;
+  const session = sessionSecondsNow(now);
+  const started = view?.sessionStartedAt;
+  const lines: Array<[string, string]> = [
+    ["sf-tc-k", "This session"],
+    ["sf-tc-v", formatMinutes(session)],
+    [
+      "sf-tc-s",
+      activeSince === null
+        ? "Paused while YouTube isn't the window you're using"
+        : started && session >= 60
+          ? `Started ${formatClock(started)}`
+          : "Just started",
+    ],
+  ];
+  const sessions = Math.max(1, view?.sessionsToday ?? 1);
+  const foot = `${formatMinutes(todaySecondsNow(now))} · ${sessions} ${sessions === 1 ? "session" : "sessions"}`;
+  if (pill.card.dataset.key === lines.map((l) => l[1]).join("|") + foot) return;
+  pill.card.dataset.key = lines.map((l) => l[1]).join("|") + foot;
+  const nodes = lines.map(([cls, text]) => {
+    const d = document.createElement("div");
+    d.className = cls;
+    d.textContent = text;
+    return d;
+  });
+  const row = document.createElement("div");
+  row.className = "sf-tc-row";
+  const a = document.createElement("span");
+  a.textContent = "Today";
+  const b = document.createElement("span");
+  b.textContent = foot;
+  row.append(a, b);
+  pill.card.replaceChildren(...nodes, row);
+}
+
+function menuHead(sessionSeconds: number, sub: string): HTMLElement {
   const head = document.createElement("div");
   head.className = "sf-m-head";
-  const badge = document.createElement("span");
-  badge.className = "sf-m-badge";
-  badge.append(iconSvg(icon, "sf-ico"));
+  const ring = document.createElement("span");
+  ring.className = "sf-m-ring";
+  ring.style.setProperty("--sf-p", String((Math.floor(sessionSeconds) % 60) / 60));
+  const num = document.createElement("b");
+  num.textContent = formatMinutesShort(sessionSeconds);
+  ring.append(num);
   const text = document.createElement("div");
   const t = document.createElement("div");
   t.className = "sf-m-title";
-  t.textContent = title;
+  t.textContent = `${formatMinutes(sessionSeconds)} this session`;
   const s = document.createElement("div");
   s.className = "sf-m-sub";
   s.textContent = sub;
   text.append(t, s);
-  head.append(badge, text);
+  head.append(ring, text);
   return head;
 }
 
@@ -273,11 +449,10 @@ function timerMenuEntries(): MenuEntry[] {
   const seconds = sessionSecondsNow(now);
   const started = view?.sessionStartedAt;
   const head = menuHead(
-    `${formatMinutes(seconds)} this session`,
+    seconds,
     started && seconds >= 60
       ? `Started ${formatClock(started)} · counts only while YouTube is in front`
       : "Counts only while YouTube is in front",
-    "timer",
   );
   const stats = document.createElement("div");
   stats.append(
@@ -466,7 +641,7 @@ function paintBreak(now: number): void {
     dialog.querySelector("#shortfence-break-body"),
     isToday
       ? `YouTube is paused in every tab until ${until}. See you tomorrow.`
-      : `YouTube is paused in every tab until ${until}. Your session timer starts fresh when you're back.`,
+      : `YouTube is paused in every tab until ${until}. A new session starts when you're back.`,
   );
   setTextIfChanged(
     dialog.querySelector(".sf-break-today"),
@@ -484,7 +659,7 @@ function confirmBody(leftMs: number, isToday: boolean): string {
   // Round up, like the ring, so both say the same number.
   const minutes = Math.max(1, Math.ceil(leftMs / 60_000));
   const left = isToday ? "Your break was set for the rest of today." : `You still have ${formatMinutes(minutes * 60)} left.`;
-  return `${left} YouTube will open again in every tab, and your session timer will start from 0.`;
+  return `${left} YouTube will open again in every tab, and a new session starts.`;
 }
 
 function hideBreakScreen(): void {

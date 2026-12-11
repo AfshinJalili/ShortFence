@@ -174,10 +174,10 @@ function renderYouTubeTime(): void {
     ytAction.removeAttribute("aria-expanded");
   } else {
     setYtIcon("timer");
+    ytMain.textContent = `${formatMinutes(ytView.todaySeconds)} today`;
     // Time since the last report isn't known here; a session that lapsed reads as 0.
-    ytMain.textContent = `${formatMinutes(ytView.sessionSeconds)} this session`;
     ytSub.textContent =
-      ytMode === "picking" ? "Pick a break length" : `${formatMinutes(ytView.todaySeconds)} today`;
+      ytMode === "picking" ? "Pick a break length" : `${formatMinutes(ytView.sessionSeconds)} this session`;
     ytAction.textContent = ytMode === "picking" ? "Cancel" : "Take a break";
     ytAction.classList.toggle("text", ytMode === "picking");
     ytAction.hidden = false;

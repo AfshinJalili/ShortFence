@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today's YouTube Time</title>
+<style>
+:root {
+  --pg-fg: var(--foreground, #0f0f0f);
+  --pg-muted: var(--muted-foreground, #606060);
+  --pg-card: var(--card, #fff);
+  --pg-line: var(--border, rgb(0 0 0 / .1));
+  --pg-accent: var(--primary, #065fd4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --pg-fg: var(--foreground, #f1f1f1); --pg-muted: var(--muted-foreground, #aaa); --pg-card: var(--card, #202020); --pg-line: var(--border, rgb(255 255 255 / .12)); --pg-accent: var(--primary, #3ea6ff); }
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--pg-fg); font: 400 14px/20px Roboto, "YouTube Sans", Arial, sans-serif; }
+h2 { font-size: 16px; line-height: 22px; font-weight: 500; margin: 28px 0 4px; }
+p.lead { margin: 0 0 12px; color: var(--pg-muted); max-width: 72ch; }
+.k { display: inline-block; font: 700 10px/1 Roboto, Arial; letter-spacing: .08em; color: #ff0033; text-transform: uppercase; margin-bottom: 4px; }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 12px; border: 1px solid var(--pg-line); border-radius: 12px; background: var(--pg-card); font-size: 13px; position: sticky; top: 0; z-index: 30; }
+.ctl label { display: inline-flex; gap: 6px; align-items: center; }
+.ctl input { accent-color: var(--pg-accent); }
+.seg { display: inline-flex; border: 1px solid var(--pg-line); border-radius: 16px; overflow: hidden; }
+.seg button { appearance: none; border: 0; background: transparent; color: var(--pg-fg); font: 500 12px Roboto, Arial; height: 28px; padding: 0 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--pg-fg); color: var(--pg-card); }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.cell { border: 1px solid var(--pg-line); border-radius: 12px; padding: 12px; background: var(--pg-card); min-width: 0; }
+.cell h3 { margin: 0; font-size: 14px; font-weight: 500; }
+.cell .d { margin: 2px 0 10px; font-size: 12px; line-height: 18px; color: var(--pg-muted); }
+.pick { float: right; appearance: none; border: 1px solid var(--pg-line); background: transparent; color: var(--pg-fg); border-radius: 14px; height: 26px; padding: 0 10px; font: 500 12px Roboto, Arial; cursor: pointer; }
+.pick[aria-pressed="true"] { background: var(--pg-fg); color: var(--pg-card); border-color: transparent; }
+
+/* ---- YouTube frame ---- */
+.yt { --base:#0f0f0f; --text:#f1f1f1; --text2:#aaa; --menu:#282828; --tonal:rgb(255 255 255/.1); --tonal-h:rgb(255 255 255/.2); --line:rgb(255 255 255/.12); --track:rgb(255 255 255/.18); --blue:#3ea6ff; --red:#ff0033; --tip:#616161;
+  background: var(--base); color: var(--text); border-radius: 12px; position: relative; font-family: Roboto, Arial, sans-serif; }
+.yt.light { --base:#fff; --text:#0f0f0f; --text2:#606060; --menu:#fff; --tonal:rgb(0 0 0/.05); --tonal-h:rgb(0 0 0/.1); --line:rgb(0 0 0/.1); --track:rgb(0 0 0/.14); --blue:#065fd4; box-shadow: inset 0 0 0 1px rgb(0 0 0/.1); }
+.bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 12px; min-height: 56px; flex-wrap: wrap; }
+.rb { width: 40px; height: 40px; border-radius: 50%; background: var(--tonal); display: grid; place-items: center; flex: none; }
+.ico { width: 20px; height: 20px; fill: currentColor; flex: none; }
+.rb .ico { width: 24px; height: 24px; }
+.spill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 8px; border-radius: 18px; background: var(--tonal); font: 500 14px/1 Roboto, Arial; font-variant-numeric: tabular-nums; flex: none; }
+.mring { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(var(--red) 60%, var(--track) 0); mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); }
+
+.tpill { display: inline-flex; height: 36px; border-radius: 18px; background: var(--tonal); flex: none; position: relative; }
+.tpill > button { appearance: none; border: 0; background: transparent; color: inherit; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font: 500 14px/1 Roboto, Arial; font-variant-numeric: tabular-nums; white-space: nowrap; position: relative; }
+.tpill > button:hover, .tpill > button[aria-expanded="true"] { background: var(--tonal-h); }
+.tpill .t { padding: 0 11px 0 9px; border-radius: 18px 0 0 18px; }
+.tpill .c { padding: 0 10px; border-radius: 0 18px 18px 0; }
+.tpill .c::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+.tpill .c .lab { max-width: 0; overflow: hidden; opacity: 0; margin-left: -7px; transition: max-width .25s, opacity .2s, margin .25s; }
+.tpill.grown .c { padding: 0 14px 0 10px; }
+.tpill.grown .c .lab { max-width: 120px; opacity: 1; margin-left: 0; }
+.away .t .num { color: var(--text2); }
+.sec { color: var(--text2); font-weight: 400; }
+
+/* A: minute ring — the arc sweeps once per minute around the timer */
+.mr { --p: 0; width: 20px; height: 20px; position: relative; display: grid; place-items: center; flex: none; }
+.mr::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--text) calc(var(--p) * 1turn), var(--track) 0); mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
+.mr::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--text); }
+.away .mr::before { background: conic-gradient(var(--text2) calc(var(--p) * 1turn), var(--track) 0); }
+.away .mr::after { background: var(--text2); }
+
+/* B: heartbeat dot */
+.hb { width: 20px; height: 20px; display: grid; place-items: center; position: relative; flex: none; }
+.hb i { width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
+.hb::after { content: ""; position: absolute; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--text); opacity: 0; }
+.beat .hb i { animation: thump .9s cubic-bezier(.3,0,.2,1); }
+.beat .hb::after { animation: ripple .9s ease-out; }
+@keyframes thump { 0% { scale: 1 } 14% { scale: 1.45 } 28% { scale: .95 } 42% { scale: 1.25 } 70%,100% { scale: 1 } }
+@keyframes ripple { 0% { opacity: .7; scale: 1 } 100% { opacity: 0; scale: 2.6 } }
+.away .hb i { background: var(--text2); }
+
+/* D: ECG line */
+.ecg { width: 30px; height: 20px; flex: none; overflow: hidden; position: relative; }
+.ecg svg { position: absolute; left: 0; top: 0; width: 60px; height: 20px; animation: scroll 1s linear infinite; }
+.ecg path { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes scroll { to { translate: -30px 0; } }
+.away .ecg svg { animation-play-state: paused; }
+.away .ecg path { stroke: var(--text2); }
+
+.reduced .beat .hb i, .reduced .beat .hb::after { animation: none; }
+.reduced .ecg svg { animation: none; }
+
+/* hover card + menu */
+.card { position: absolute; top: calc(100% + 8px); left: 0; z-index: 10; background: var(--menu); color: var(--text); border-radius: 12px; padding: 12px 16px; width: 240px; box-shadow: 0 4px 32px rgb(0 0 0/.35); font-size: 13px; line-height: 18px; text-align: left; pointer-events: none; }
+.yt.light .card { box-shadow: 0 4px 24px rgb(0 0 0/.15), 0 0 0 1px var(--line); }
+.card b { display: block; font: 500 16px/22px Roboto, Arial; font-variant-numeric: tabular-nums; }
+.card span { color: var(--text2); }
+.card .row { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.card .row span:last-child { color: var(--text); }
+.card[hidden], .menu[hidden] { display: none; }
+.menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 10; background: var(--menu); color: var(--text); border-radius: 12px; padding: 8px 0; width: 300px; box-shadow: 0 4px 32px rgb(0 0 0/.35); text-align: left; }
+.yt.light .menu { box-shadow: 0 4px 24px rgb(0 0 0/.15), 0 0 0 1px var(--line); }
+.m-head { display: flex; gap: 14px; align-items: center; padding: 8px 16px 12px; }
+.big-ring { width: 52px; height: 52px; position: relative; display: grid; place-items: center; flex: none; }
+.big-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--text) calc(var(--p) * 1turn), var(--track) 0); mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+.big-ring b { position: relative; font: 700 13px/1 Roboto, Arial; font-variant-numeric: tabular-nums; }
+.m-title { font: 500 16px/22px Roboto, Arial; font-variant-numeric: tabular-nums; }
+.m-sub { font-size: 12px; line-height: 18px; color: var(--text2); }
+.m-sep { height: 1px; background: var(--line); margin: 8px 0; }
+.m-stat { display: flex; justify-content: space-between; padding: 6px 16px; font-variant-numeric: tabular-nums; }
+.m-stat span:first-child { color: var(--text2); }
+.m-item { display: flex; align-items: center; gap: 14px; height: 40px; padding: 0 16px; }
+.m-item .ico { width: 24px; height: 24px; }
+.stage { position: relative; min-height: 420px; padding-top: 4px; }
+.stage .bar { justify-content: flex-end; }
+.note { font-size: 12px; color: var(--pg-muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-timer" viewBox="0 -960 960 960"><path d="M390-860q-13 0-21.5-8.5T360-890q0-13 8.5-21.5T390-920h180q13 0 21.5 8.5T600-890q0 13-8.5 21.5T570-860H390Zm111.5 438.5Q510-430 510-443v-170q0-13-8.5-21.5T480-643q-13 0-21.5 8.5T450-613v170q0 13 8.5 21.5T480-413q13 0 21.5-8.5Zm-161 312Q275-138 226-187t-77.5-114.5Q120-367 120-441t28.5-139.5Q177-646 226-695t114.5-77.5Q406-801 480-801q67 0 126 22.5T711-716l30-30q9-9 21-9t21 9q9 9 9 21t-9 21l-30 30q36 40 61.5 97T840-441q0 74-28.5 139.5T734-187q-49 49-114.5 77.5T480-81q-74 0-139.5-28.5Zm352-119Q780-316 780-441t-87.5-212.5Q605-741 480-741t-212.5 87.5Q180-566 180-441t87.5 212.5Q355-141 480-141t212.5-87.5ZM480-440Z"/></symbol>
+  <symbol id="i-coffee" viewBox="0 -960 960 960"><path d="M442-242q-116 0-199-80.04-83-80.05-83-194.96v-263q0-24.75 17.63-42.38Q195.25-840 220-840h529q54.27 0 92.64 37Q880-766 880-712q0 60-37 106t-94 46h-25v43q0 114.91-83 194.96Q558-242 442-242ZM220-620h444v-160H220v160Zm222 318q91 0 156.5-62T664-517v-43H220v43q0 91 65.5 153T442-302Zm282-318h25q33 0 52-28.5t19-63.5q0-29-21-48.5T749-780h-25v160ZM190-120q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h580q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H190Zm252-440Z"/></symbol>
+  <symbol id="i-mic" viewBox="0 -960 960 960"><path d="M408-453.92q-29-30.91-29-75.08v-251q0-41.67 29.44-70.83Q437.88-880 479.94-880t71.56 29.17Q581-821.67 581-780v251q0 44.17-29 75.08Q523-423 480-423t-72-30.92ZM480-651Zm-30 501v-106q-96-11-166.5-77.5T202-498q-2-12.85 6.59-21.93 8.6-9.07 21.5-9.07 12.91 0 21.41 9t10.5 22q12 81 74.71 132.5Q399.42-314 479.65-314q81.35 0 143.85-51.5T698-498q2-13 10.68-22 8.67-9 21.5-9 12.82 0 21.32 9.07 8.5 9.08 6.5 21.93-11 97-81 164t-167 78v106q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37Zm59.5-346.5Q521-510 521-529v-251q0-17-11.79-28.5T480-820q-17.42 0-29.21 11.5T439-780v251q0 19 11.5 32.5T480-483q18 0 29.5-13.5Z"/></symbol>
+  <symbol id="i-settings" viewBox="0 -960 960 960"><path d="M421-80q-14 0-25-9t-13-23l-15-94q-19-7-40-19t-37-25l-86 40q-14 6-28 1.5T155-226L97-330q-8-13-4.5-27t15.5-23l80-59q-2-9-2.5-20.5T185-480q0-9 .5-20.5T188-521l-80-59q-12-9-15.5-23t4.5-27l58-104q8-13 22-17.5t28 1.5l86 40q16-13 37-25t40-18l15-95q2-14 13-23t25-9h118q14 0 25 9t13 23l15 94q19 7 40.5 18.5T669-710l86-40q14-6 27.5-1.5T804-734l59 104q8 13 4.5 27.5T852-580l-80 57q2 10 2.5 21.5t.5 21.5q0 10-.5 21t-2.5 21l80 58q12 8 15.5 22.5T863-330l-58 104q-8 13-22 17.5t-28-1.5l-86-40q-16 13-36.5 25.5T592-206l-15 94q-2 14-13 23t-25 9H421Zm15-60h88l14-112q33-8 62.5-25t53.5-41l106 46 40-72-94-69q4-17 6.5-33.5T715-480q0-17-2-33.5t-7-33.5l94-69-40-72-106 46q-23-26-52-43.5T538-708l-14-112h-88l-14 112q-34 7-63.5 24T306-642l-106-46-40 72 94 69q-4 17-6.5 33.5T245-480q0 17 2.5 33.5T254-413l-94 69 40 72 106-46q24 24 53.5 41t62.5 25l14 112Zm44-210q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38Zm0-130Z"/></symbol>
+</svg>
+
+<div class="ctl" role="group" aria-label="Simulation">
+  <span class="seg" id="theme"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></span>
+  <span class="seg" id="speed"><button data-v="1" aria-pressed="true">Real time</button><button data-v="60" aria-pressed="false">1 s = 1 min</button></span>
+  <label><input type="checkbox" id="front" checked> YouTube in front</label>
+  <label><input type="checkbox" id="rm"> Reduced motion</label>
+</div>
+
+<h2><span class="k">Proposal</span><br>Headline = today's total, live indicator on top</h2>
+<p class="lead">The pill counts up from your whole day (1 hr 11 min so far), not from zero. Each option below adds a different "it's running" signal. When YouTube isn't in front, everything stops and dims. "Take a break" still grows from <b>session</b> length, because that's a natural moment to stop. Pick one to load it into the playground.</p>
+
+<div class="grid" id="variants"></div>
+
+<h2><span class="k">Playground</span><br>Hover for this session, click for the full menu</h2>
+<p class="lead">Hovering shows a small card with the current session. Clicking opens the menu, where today's time and this session are both visible, with a ring that fills each minute.</p>
+<div class="yt stage" id="stage">
+  <div class="bar" id="stageBar"></div>
+</div>
+<p class="note" id="stageNote"></p>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const icon = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const S = { today: 71 * 60 + 42, session: 23 * 60 + 8, sessions: 3, front: true, speed: 1, light: false, reduced: false, pick: "A", startedAt: "3:07 PM", thr: 30 * 60 };
+
+const fmt = (s) => { const m = Math.floor(s / 60); if (m < 60) return `${m} min`; const h = Math.floor(m / 60), r = m % 60; return r ? `${h} hr ${r} min` : `${h} hr`; };
+const clock = (s) => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return `${h}:${String(m).padStart(2, "0")}<span class="sec">:${String(x).padStart(2, "0")}</span>`; };
+
+const VARIANTS = {
+  A: { name: "Minute ring", d: "The timer icon becomes a small ring that sweeps once a minute, like a second hand, and then the minute ticks over. It's calm, has no flashing, and reads as \"running\" at a glance.",
+       ind: () => `<span class="mr" style="--p:${(S.today % 60) / 60}"></span>`, label: () => fmt(S.today) },
+  B: { name: "Heartbeat dot", d: "A small dot does a soft double \"lub-dub\" thump with a ripple once a second. It's the most alive of the four, in neutral ink, not red (red stays for the Shorts quota).",
+       ind: () => `<span class="hb"><i></i></span>`, label: () => fmt(S.today) },
+  C: { name: "Live seconds", d: "Shows exact time as h:mm:ss, with the seconds in grey. It's honest and precise, but has the most motion in your eye line.",
+       ind: () => icon("timer"), label: () => clock(S.today) },
+  D: { name: "Pulse line", d: "A tiny ECG trace scrolls with a blip every second. It's the most literal heartbeat, and the busiest.",
+       ind: () => `<span class="ecg"><svg viewBox="0 0 60 20"><path d="M0 10h8l2-5 3 10 2-8 2 3h13l2-5 3 10 2-8 2 3h13"/></svg></span>`, label: () => fmt(S.today) },
+};
+
+function pill(v, { grown = S.session >= S.thr, interactive = false } = {}) {
+  return `<span class="tpill ${grown ? "grown" : ""} ${S.front ? "" : "away"}" data-v="${v}">
+    <button class="t" ${interactive ? 'id="tBtn"' : 'tabindex="-1"'} aria-label="Today on YouTube">${VARIANTS[v].ind()}<span class="num">${VARIANTS[v].label()}</span></button>
+    <button class="c" tabindex="-1" aria-label="Take a break">${icon("coffee")}<span class="lab">Take a break</span></button>
+    ${interactive ? `<div class="card" id="card" hidden></div><div class="menu" id="menu" hidden></div>` : ""}
+  </span>`;
+}
+const shorts = `<span class="spill"><span class="mring"></span>3 / 5</span>`;
+const mic = `<span class="rb">${icon("mic")}</span>`;
+
+function renderVariants() {
+  $("#variants").innerHTML = Object.entries(VARIANTS).map(([k, v]) => `
+    <div class="cell"><button class="pick" data-pick="${k}" aria-pressed="${S.pick === k}">${S.pick === k ? "In playground" : "Try it"}</button>
+      <span class="k">Option ${k}</span><h3>${v.name}</h3><p class="d">${v.d}</p>
+      <div class="yt ${S.light ? "light" : ""} ${S.reduced ? "reduced" : ""}"><div class="bar" data-bar="${k}">${mic}${pill(k)}${shorts}</div></div>
+    </div>`).join("");
+}
+
+function cardHtml() {
+  return `<span>This session</span><b>${fmt(S.session)}</b><span>Started ${S.startedAt}${S.front ? "" : " · paused, YouTube isn't in front"}</span>
+    <div class="row"><span>Today</span><span>${fmt(S.today)} · ${S.sessions} sessions</span></div>`;
+}
+function menuHtml() {
+  return `<div class="m-head"><span class="big-ring" style="--p:${(S.session % 60) / 60}"><b>${Math.floor(S.session / 60)}m</b></span>
+      <div><div class="m-title">${fmt(S.session)} this session</div><div class="m-sub">Started ${S.startedAt} · counts only while YouTube is in front</div></div></div>
+    <div class="m-sep"></div>
+    <div class="m-stat"><span>Today on YouTube</span><span>${fmt(S.today)}</span></div>
+    <div class="m-stat"><span>Sessions today</span><span>${S.sessions}</span></div>
+    <div class="m-sep"></div>
+    <div class="m-item">${icon("coffee")}<span>Take a break…</span></div>
+    <div class="m-item">${icon("settings")}<span>Settings &amp; history</span></div>`;
+}
+
+let open = { card: false, menu: false };
+function renderStage() {
+  const stage = $("#stage");
+  stage.className = `yt stage ${S.light ? "light" : ""} ${S.reduced ? "reduced" : ""}`;
+  $("#stageBar").innerHTML = `${mic}${pill(S.pick, { interactive: true })}${shorts}`;
+  const btn = $("#tBtn");
+  btn.addEventListener("mouseenter", () => { open.card = !open.menu; paintPopups(); });
+  btn.addEventListener("mouseleave", () => { open.card = false; paintPopups(); });
+  btn.addEventListener("click", (e) => { e.stopPropagation(); open.menu = !open.menu; open.card = false; paintPopups(); });
+  paintPopups();
+  $("#stageNote").textContent = `Option ${S.pick}: ${VARIANTS[S.pick].name}. Session ${fmt(S.session)}; "Take a break" grows at 30 min of session.`;
+}
+function paintPopups() {
+  const card = $("#card"), menu = $("#menu");
+  if (!card) return;
+  card.hidden = !open.card; menu.hidden = !open.menu;
+  if (open.card) card.innerHTML = cardHtml();
+  if (open.menu) menu.innerHTML = menuHtml();
+  $("#tBtn").setAttribute("aria-expanded", String(open.menu));
+}
+document.addEventListener("click", () => { if (open.menu) { open.menu = false; paintPopups(); } });
+
+// Cheap per-second update: only swap text/vars, and retrigger the heartbeat.
+function tick() {
+  if (S.front) { S.today += S.speed; S.session += S.speed; }
+  document.querySelectorAll(".tpill").forEach((p) => {
+    const v = p.dataset.v;
+    p.classList.toggle("away", !S.front);
+    p.classList.toggle("grown", S.session >= S.thr);
+    p.querySelector(".num").innerHTML = VARIANTS[v].label();
+    const mr = p.querySelector(".mr"); if (mr) mr.style.setProperty("--p", (S.today % 60) / 60);
+    if (v === "B" && S.front) { p.classList.remove("beat"); void p.offsetWidth; p.classList.add("beat"); }
+  });
+  paintPopups();
+  $("#stageNote").textContent = `Option ${S.pick}: ${VARIANTS[S.pick].name}. Session ${fmt(S.session)}; "Take a break" grows at 30 min of session.`;
+}
+setInterval(tick, 1000);
+
+function seg(id, fn) {
+  $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
+    $(id).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(b.dataset.v); });
+}
+seg("#theme", (v) => { S.light = v === "light"; renderVariants(); renderStage(); });
+seg("#speed", (v) => { S.speed = Number(v); });
+$("#front").addEventListener("change", (e) => { S.front = e.target.checked; tick(); });
+$("#rm").addEventListener("change", (e) => { S.reduced = e.target.checked; renderVariants(); renderStage(); });
+$("#variants").addEventListener("click", (e) => { const b = e.target.closest("[data-pick]"); if (!b) return; S.pick = b.dataset.pick; open = { card: false, menu: false }; renderVariants(); renderStage(); });
+
+renderVariants();
+renderStage();
+// Show the hover card in the first paint so it's visible without hovering.
+open.card = true; paintPopups();
+</script>
+</body>
+</html>

@@ -27,6 +27,7 @@ const pillToggle = $<HTMLInputElement>("pill-toggle");
 const debugToggle = $<HTMLInputElement>("debug-toggle");
 const timerToggle = $<HTMLInputElement>("timer-toggle");
 const breakSuggest = $<HTMLSelectElement>("break-suggest");
+const styleInputs = [...document.querySelectorAll<HTMLInputElement>('input[name="timerStyle"]')];
 const ytTotals = $("yt-totals");
 const ytWeekChart = $("yt-week-chart");
 const saveStatus = $("save-status");
@@ -287,6 +288,24 @@ for (const [input, key] of switches) {
 }
 
 breakSuggest.addEventListener("change", () => save({ breakSuggestMinutes: Number(breakSuggest.value) }));
+for (const input of styleInputs) {
+  input.addEventListener("change", () => {
+    if (input.checked) save({ timerStyle: input.value as Settings["timerStyle"] });
+  });
+}
+
+// The "Live seconds" preview ticks like the real thing.
+{
+  let s = 71 * 60 + 42;
+  const sec = document.querySelector<HTMLElement>(".style-opt .clock .sec");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  window.setInterval(() => {
+    if (!sec || reduced.matches) return;
+    s += 1;
+    sec.textContent = `:${String(s % 60).padStart(2, "0")}`;
+    sec.parentElement!.firstChild!.textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}`;
+  }, 1000);
+}
 
 $("reset-settings").addEventListener("click", () => {
   setStatus("saving", "Resetting…");
@@ -311,6 +330,7 @@ function fillSettings(settings: Settings): void {
   debugToggle.checked = settings.debugLogging;
   timerToggle.checked = settings.showYouTubeTimer;
   breakSuggest.value = String(settings.breakSuggestMinutes);
+  for (const input of styleInputs) input.checked = input.value === settings.timerStyle;
   if (summary) summary = { ...summary, limit: settings.dailyLimit };
   renderLimit(settings.dailyLimit);
 }

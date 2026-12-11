@@ -27,7 +27,7 @@ ShortFence counts the Shorts you actually watch and stops you after your daily l
 
 - **A quick menu** from either counter: Shorts left, reset time, today's watch time, the Shorts you watched today, and toggles.
 - **A limit screen** when you're out: Shorts are blocked until midnight, with a way back to longer videos.
-- **A session timer for all of YouTube** in the top bar, with a gentle **Take a break** button next to it. The timer counts only while YouTube is the window you're using, and a session ends after 10 minutes away. After 30 minutes (adjustable, or never) the button grows a label; nothing is blocked until you choose a break.
+- **A timer for all of YouTube** in the top bar showing today's time, live, with a gentle **Take a break** button next to it. Hover it to see the current session. It counts only while YouTube is the window you're using, and a session ends after 10 minutes away. Pick how it shows it's running: a minute ring, a heartbeat, live seconds or a pulse line. After 30 minutes in one session (adjustable, or never) the button grows a label; nothing is blocked until you choose a break.
 - **Breaks:** pick 15 minutes, 30 minutes, 1 hour, 2 hours or the rest of today, and YouTube pauses in every tab behind a calm break screen. You can end a break early after one confirmation, and the timer starts fresh when you're back.
 - **Optional scroll block:** stay on the Short you opened instead of swiping to the next one.
 - **A settings page** with the limit and rules up front, plus your activity and data on their own tabs.
@@ -42,7 +42,8 @@ Open it from the toolbar popup ("Settings & history") or the counter menu.
 - **Limit & rules:** set your daily limit with − / + on the ring (one segment per allowed Short) or type a number. Every change saves immediately.
   - **Block scrolling between Shorts:** stay on the Short you opened.
   - **Counter in YouTube's top bar:** show or hide the top-bar pill.
-  - **Show YouTube timer:** show or hide the session timer and its "Take a break" button.
+  - **Show YouTube timer:** show or hide the timer and its "Take a break" button.
+  - **Timer style:** minute ring (default), heartbeat, live seconds or pulse line.
   - **Suggest a break after:** when "Take a break" grows a label (15, 30, 45 or 60 minutes, or never; default 30).
   - **When a Short counts:** after N seconds or N% of its length, whichever comes first (default 5 seconds or 30%).
   - **Keep history for:** older Shorts are deleted automatically (default 90 days).

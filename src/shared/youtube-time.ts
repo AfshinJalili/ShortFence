@@ -1,4 +1,4 @@
-// YouTube time: the session timer and breaks (terms in GLOSSARY.md).
+// YouTube time: the YouTube timer, sessions and breaks (terms in GLOSSARY.md).
 // Pure functions over YouTubeTimeState, shared by the background (which owns
 // storage) and the pages that draw the timer. Times are epoch milliseconds.
 
@@ -176,6 +176,15 @@ export function formatMinutes(seconds: number): string {
   const h = Math.floor(m / 60);
   const r = m % 60;
   return r ? `${h} hr ${r} min` : `${h} hr`;
+}
+
+/** Stopwatch form: "23:08", "1:11:42". */
+export function formatStopwatch(seconds: number): { main: string; seconds: string } {
+  const s = Math.floor(Math.max(0, seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor(s / 60) % 60;
+  const sec = `:${String(s % 60).padStart(2, "0")}`;
+  return { main: h > 0 ? `${h}:${String(m).padStart(2, "0")}` : String(m), seconds: sec };
 }
 
 /** Compact form for chart labels: "45m", "1h 5m". */

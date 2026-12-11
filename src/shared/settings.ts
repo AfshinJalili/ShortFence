@@ -1,5 +1,5 @@
 import { DEFAULT_HISTORY_RETENTION_DAYS } from "./brand";
-import type { Settings } from "./types";
+import type { Settings, TimerStyle } from "./types";
 
 export const DEFAULT_SETTINGS: Settings = {
   dailyLimit: 5,
@@ -11,7 +11,10 @@ export const DEFAULT_SETTINGS: Settings = {
   debugLogging: false,
   showYouTubeTimer: true,
   breakSuggestMinutes: 30,
+  timerStyle: "ring",
 };
+
+export const TIMER_STYLES: readonly TimerStyle[] = ["ring", "heartbeat", "seconds", "pulse"];
 
 /** Allowed values for "Suggest a break after" (0 = never). */
 export const BREAK_SUGGEST_CHOICES = [15, 30, 45, 60, 0] as const;
@@ -58,6 +61,9 @@ export function normalizeSettings(input: unknown): Settings {
     )
       ? Number(src.breakSuggestMinutes)
       : DEFAULT_SETTINGS.breakSuggestMinutes,
+    timerStyle: (TIMER_STYLES as readonly unknown[]).includes(src.timerStyle)
+      ? (src.timerStyle as TimerStyle)
+      : DEFAULT_SETTINGS.timerStyle,
   };
 }
 

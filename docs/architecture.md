@@ -38,7 +38,7 @@ Runs at `document_start` on `www.youtube.com`.
 | `counter.ts` | The counters: the ring button docked above Like and the top-bar pill, their menus, and the count-up animation. Re-docks every 700ms because YouTube re-renders constantly, and falls back to a floating button if the Like button can't be found. |
 | `menu.ts` | A reusable popup menu (see below). |
 | `modals.ts` | The limit screen (`<dialog>`) and the screen-reader announcement when a Short is counted. |
-| `youtube-time.ts` | YouTube time: reports in-front time to the background every 15 seconds (only while the tab is visible and focused), draws the session timer pill and its two menus in the top bar, and shows the break screen, its "End your break?" confirmation and the "Break's over" toast. Breaks reach every tab through `storage.onChanged`. |
+| `youtube-time.ts` | YouTube time: reports in-front time to the background every 15 seconds (only while the tab is visible and focused), draws the YouTube timer pill (today's time, a live indicator in the chosen timer style, and a hover card for the session) and its two menus in the top bar, and shows the break screen, its "End your break?" confirmation and the "Break's over" toast. Breaks reach every tab through `storage.onChanged`. |
 | `yt-theme.ts` | All in-page CSS, the quota ring, and animation helpers. Colors come from YouTube's own variables (`--yt-sys-color-baseline--*`, then the older `--yt-spec-*`), with fallbacks that follow `html[dark]`, so YouTube's light and dark themes just work. |
 
 ### Popup and settings (`src/popup/`, `src/options/`)

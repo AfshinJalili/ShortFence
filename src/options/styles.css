@@ -421,6 +421,170 @@ input[type="checkbox"][switch] {
   color: var(--muted);
 }
 
+/* ---- timer style picker ---- */
+.setting-stack {
+  flex-wrap: wrap;
+}
+.style-picker {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.style-opt {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.style-opt:hover {
+  background: var(--tonal);
+}
+.style-opt:has(input:checked) {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+.style-opt:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.style-opt input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.style-opt .prev {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  block-size: 32px;
+  padding-inline: 8px 12px;
+  margin-block-end: 6px;
+  border-radius: 16px;
+  background: var(--tonal);
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.style-opt .opt-name {
+  font-weight: 500;
+}
+.style-opt .opt-desc {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.style-opt .sec {
+  color: var(--muted);
+  font-weight: 400;
+}
+.ind-ico {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: currentColor;
+}
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.ind {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  flex: none;
+}
+.ind[data-style="ring"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(currentColor calc(var(--p) * 1turn), color-mix(in srgb, currentColor 24%, transparent) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+.ind[data-style="ring"] > i {
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.ind[data-style="heartbeat"] > i {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.ind[data-style="heartbeat"]::after {
+  content: "";
+  position: absolute;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0;
+}
+.ind[data-style="pulse"] {
+  display: block;
+  inline-size: 27px;
+  overflow: hidden;
+}
+.ind[data-style="pulse"] svg {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: 54px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Previews run faster than life: the ring sweeps in 6 seconds. */
+  .ind[data-style="ring"] {
+    animation: prev-sweep 6s linear infinite;
+  }
+  .ind[data-style="heartbeat"] {
+    animation: prev-thump 1s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+  }
+  .ind[data-style="heartbeat"]::after {
+    animation: prev-ripple 1s ease-out infinite;
+  }
+  .ind[data-style="pulse"] svg {
+    animation: prev-scroll 1s linear infinite;
+  }
+}
+@keyframes prev-sweep {
+  from {
+    --p: 0;
+  }
+  to {
+    --p: 1;
+  }
+}
+@keyframes prev-thump {
+  0% { scale: 1; }
+  14% { scale: 1.35; }
+  28% { scale: 0.95; }
+  42% { scale: 1.15; }
+  70%, 100% { scale: 1; }
+}
+@keyframes prev-ripple {
+  from { opacity: 0.7; scale: 1; }
+  to { opacity: 0; scale: 2.6; }
+}
+@keyframes prev-scroll {
+  to { translate: -27px 0; }
+}
+
 .section-gap {
   margin-block-start: 32px;
 }
