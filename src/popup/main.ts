@@ -3,6 +3,7 @@ import { PRODUCT_NAME } from "@shared/brand";
 import { formatResetTime } from "@shared/date";
 import { sendMessage } from "@shared/messages";
 import { hydrateIcons, iconSvg } from "@shared/icons";
+import { YOUTUBE_ORIGINS, hasSiteAccess, requestSiteAccess } from "@shared/site-access";
 import { ensureSwitchSupport } from "@shared/switch-support";
 import type { BreakLength, Settings, YouTubeTimeView } from "@shared/types";
 import { formatClock, formatMinutes, isBreakLength } from "@shared/youtube-time";
@@ -253,3 +254,39 @@ window.setInterval(() => void loadYouTubeTime(), 10_000);
 void ensureSwitchSupport();
 void load();
 void loadYouTubeTime();
+
+// ---------- site access ----------
+
+const accessBox = $("access");
+const accessTitle = $("access-title");
+const accessSub = $("access-sub");
+const accessAllow = $<HTMLButtonElement>("access-allow");
+let accessGranted = false;
+
+async function checkAccess(): Promise<void> {
+  if (!accessBox || accessGranted) return;
+  accessBox.hidden = await hasSiteAccess();
+}
+
+async function reloadYouTubeTabs(): Promise<void> {
+  const tabs = await browser.tabs.query({ url: YOUTUBE_ORIGINS });
+  await Promise.all(tabs.map((tab) => (tab.id !== undefined ? browser.tabs.reload(tab.id) : undefined)));
+  window.close();
+}
+
+accessAllow?.addEventListener("click", () => {
+  if (accessGranted) {
+    void reloadYouTubeTabs().catch(() => undefined);
+    return;
+  }
+  // No await before this: the request needs the click's user gesture.
+  void requestSiteAccess().then((granted) => {
+    if (!granted || !accessBox) return;
+    accessGranted = true;
+    if (accessTitle) accessTitle.textContent = "ShortFence is on for YouTube";
+    if (accessSub) accessSub.textContent = "Reload your open YouTube tabs to start it there.";
+    accessAllow.textContent = "Reload tabs";
+  });
+});
+
+void checkAccess();

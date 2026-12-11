@@ -3,6 +3,7 @@ import { PRODUCT_NAME } from "@shared/brand";
 import { formatResetTime } from "@shared/date";
 import { sendMessage } from "@shared/messages";
 import { hydrateIcons, iconSvg } from "@shared/icons";
+import { YOUTUBE_ORIGINS, hasSiteAccess, requestSiteAccess } from "@shared/site-access";
 import { ensureSwitchSupport } from "@shared/switch-support";
 import type { HistoryStats, Settings, TodaySummary, YouTubeTimeView } from "@shared/types";
 import { YT_TIME_STORAGE_KEY, formatMinutes, formatMinutesShort } from "@shared/youtube-time";
@@ -596,6 +597,60 @@ function scheduleYouTubeTimeRefresh(): void {
   }, 30_000);
 }
 
+// ---------- site access ----------
+
+const accessBox = $("access");
+const accessTitle = $("access-title");
+const accessSub = $("access-sub");
+const accessAllow = $<HTMLButtonElement>("access-allow");
+/** Access was just granted here; the banner stays to offer a reload. */
+let accessJustGranted = false;
+
+async function checkAccess(): Promise<void> {
+  const granted = await hasSiteAccess();
+  if (!granted) {
+    accessJustGranted = false;
+    accessTitle.textContent = "ShortFence is off on YouTube";
+    accessSub.textContent =
+      "Your browser hasn't given ShortFence access to youtube.com, so the limit and the top-bar timer only start after you click its toolbar button. Allow it once and it runs on every YouTube tab.";
+    accessAllow.textContent = "Allow on YouTube";
+    accessBox.hidden = false;
+    return;
+  }
+  if (!accessJustGranted) {
+    accessBox.hidden = true;
+    return;
+  }
+  accessTitle.textContent = "ShortFence is on for YouTube";
+  accessSub.textContent = "Reload your open YouTube tabs to start it there.";
+  accessAllow.textContent = "Reload YouTube tabs";
+  accessBox.hidden = false;
+}
+
+accessAllow.addEventListener("click", () => {
+  if (accessJustGranted) {
+    void browser.tabs
+      .query({ url: YOUTUBE_ORIGINS })
+      .then((tabs) => Promise.all(tabs.map((tab) => (tab.id !== undefined ? browser.tabs.reload(tab.id) : undefined))))
+      .then(() => {
+        accessJustGranted = false;
+        accessBox.hidden = true;
+      })
+      .catch(() => undefined);
+    return;
+  }
+  // No await before this: the request needs the click's user gesture.
+  void requestSiteAccess().then((granted) => {
+    if (granted) accessJustGranted = true;
+    void checkAccess();
+  });
+});
+
+// Access can also change from the browser's own menus while this page is open.
+browser.permissions.onAdded?.addListener(() => void checkAccess());
+browser.permissions.onRemoved?.addListener(() => void checkAccess());
+
+void checkAccess();
 void ensureSwitchSupport();
 void ensureFocusGroupSupport();
 void load();

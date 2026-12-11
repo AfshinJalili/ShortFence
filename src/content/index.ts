@@ -396,18 +396,24 @@ async function boot(): Promise<void> {
   }
 }
 
-void boot();
+// The script can be injected twice into one page: once when the toolbar
+// button grants temporary access, again when site access is then granted.
+const bootFlag = globalThis as typeof globalThis & { __shortfenceBooted?: boolean };
+if (!bootFlag.__shortfenceBooted) {
+  bootFlag.__shortfenceBooted = true;
+  void boot();
 
-window.addEventListener("pagehide", () => {
-  leaveShorts();
-});
+  window.addEventListener("pagehide", () => {
+    leaveShorts();
+  });
 
-window.addEventListener("pageshow", () => {
-  armGuards();
-  void refreshSettings();
-  void refreshQuotaDiscovery();
-  const route = readRoute();
-  if (route.isShorts) {
-    void handleShortsRoute(route);
-  }
-});
+  window.addEventListener("pageshow", () => {
+    armGuards();
+    void refreshSettings();
+    void refreshQuotaDiscovery();
+    const route = readRoute();
+    if (route.isShorts) {
+      void handleShortsRoute(route);
+    }
+  });
+}

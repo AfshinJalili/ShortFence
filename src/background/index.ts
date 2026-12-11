@@ -111,6 +111,14 @@ browser.runtime.onStartup.addListener(() => {
   void refreshBadge().catch((error) => logError("startup badge failed", error));
 });
 
+// Site access can be granted or withdrawn at any time (popup, about:addons,
+// the browser's extensions menu); keep the badge in step.
+for (const event of [browser.permissions.onAdded, browser.permissions.onRemoved]) {
+  event?.addListener(() => {
+    void refreshBadge().catch((error) => logError("permission badge failed", error));
+  });
+}
+
 browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   void handleMessage(message)
     .then((response) => {

@@ -16,7 +16,7 @@ popup / settings page          ── read and change settings and history
 ### Background (`src/background/`)
 
 - `quota.ts`: every read and write of the stored state, serialized through an async mutex (`src/shared/mutex.ts`) so several YouTube tabs can't race. Access checks, counting, settings, export and clearing all live here.
-- `badge.ts`: the toolbar badge (Shorts left; grey, amber on the last one, red when out).
+- `badge.ts`: the toolbar badge (Shorts left; grey, amber on the last one, red when out). An amber **!** instead when ShortFence has no access to youtube.com; `index.ts` refreshes it on `permissions.onAdded`/`onRemoved`.
 - `youtube-time.ts`: YouTube time and breaks (see [GLOSSARY.md](../GLOSSARY.md)). Stored under its own key, `shortfence_ytime`, with its own mutex, so the frequent timer writes don't wake listeners of the main state. The pure logic (crediting reported time, sessions, breaks, views) is in `src/shared/youtube-time.ts`.
 - `index.ts`: the message router.
 
@@ -44,6 +44,8 @@ Runs at `document_start` on `www.youtube.com`.
 ### Popup and settings (`src/popup/`, `src/options/`)
 
 Plain TypeScript and CSS pages. The settings page has three tabs (Limit & rules, Activity, Data & privacy), saves each change immediately, and refreshes when storage changes in another tab.
+
+Both pages show an "Allow on YouTube" banner when the browser withholds access to youtube.com (Firefox MV3 lets users switch host permissions off, and Chrome does the same with site access "On click"; then the content script runs only after the toolbar button is clicked, one tab at a time). The check and the request are in `src/shared/site-access.ts`. The content script ignores a second injection into the same page.
 
 ### Shared (`src/shared/`)
 

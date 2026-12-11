@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>ShortFence settings</title>
+    <link rel="icon" type="image/svg+xml" href="/icons/icon-small.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -32,6 +34,13 @@
     </header>
 
     <main>
+      <section class="access" id="access" role="alert" hidden>
+        <div class="access-text">
+          <h2 id="access-title">ShortFence is off on YouTube</h2>
+          <p id="access-sub">Your browser hasn't given ShortFence access to youtube.com, so the limit and the top-bar timer only start after you click its toolbar button. Allow it once and it runs on every YouTube tab.</p>
+        </div>
+        <button type="button" class="pill-btn primary" id="access-allow">Allow on YouTube</button>
+      </section>
       <p id="error" class="error" role="alert" hidden></p>
 
       <!-- Limit & rules -->

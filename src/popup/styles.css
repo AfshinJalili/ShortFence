@@ -356,3 +356,21 @@ ul {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
+
+/* ---- site access ---- */
+.access {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 8px 12px 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--amber) 18%, transparent);
+}
+.access[hidden] {
+  display: none;
+}
+.access .sub {
+  margin-block-start: 2px;
+}
