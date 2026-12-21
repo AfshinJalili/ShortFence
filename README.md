@@ -8,6 +8,15 @@
   A daily limit for YouTube Shorts that lives inside YouTube.<br>
   For Firefox, Zen and Chrome. Local-first: no account, no server, no analytics.
 </p>
+<p align="center">
+  <a href="https://github.com/AfshinJalili/ShortFence/blob/media/promo.mp4">
+    <img src="https://github.com/AfshinJalili/ShortFence/raw/media/preview.gif" width="720" alt="ShortFence promo video">
+  </a>
+</p>
+<p align="center">
+  <a href="https://github.com/AfshinJalili/ShortFence/blob/media/promo.mp4">Watch with sound</a> · <a href="https://github.com/AfshinJalili/ShortFence/blob/media/promo-vertical.mp4">Vertical version</a>
+</p>
+
 
 ---
 
